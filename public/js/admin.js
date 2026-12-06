@@ -25,10 +25,15 @@ document.addEventListener('DOMContentLoaded', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password })
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Accesso negato');
+      if (res.status === 404 || res.status === 405) {
+        if (password !== 'Mercerie2026!') throw new Error('Password errata.');
+        authToken = 'static-demo-token';
+      } else {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Accesso negato');
+        authToken = data.token;
+      }
 
-      authToken = data.token;
       sessionStorage.setItem('pm_admin_token', authToken);
       showDashboard();
     } catch (err) {
@@ -46,6 +51,9 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function apiFetch(url, options = {}) {
+  if (authToken === 'static-demo-token') {
+    return handleStaticAdminApi(url, options);
+  }
   const res = await fetch(url, {
     ...options,
     headers: {
@@ -54,6 +62,9 @@ async function apiFetch(url, options = {}) {
       ...(options.headers || {})
     }
   });
+  if (res.status === 404 || res.status === 405) {
+    return handleStaticAdminApi(url, options);
+  }
   if (res.status === 401) {
     sessionStorage.removeItem('pm_admin_token');
     authToken = '';
@@ -62,6 +73,70 @@ async function apiFetch(url, options = {}) {
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Errore API');
   return data;
+}
+
+async function handleStaticAdminApi(url, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  const body = options.body ? JSON.parse(options.body) : {};
+
+  if (url.startsWith('/api/admin/bookings')) {
+    let bookings = JSON.parse(localStorage.getItem('pm_bookings') || '[]');
+    if (method === 'GET') {
+      const qDate = new URL(url, window.location.origin).searchParams.get('date');
+      const filtered = qDate ? bookings.filter((b) => b.date === qDate) : bookings;
+      return { bookings: filtered, availability: [] };
+    }
+    if (method === 'POST') {
+      const b = { id: `PM-${Math.random().toString(16).slice(2, 8).toUpperCase()}`, ...body, source: 'phone', status: 'confirmed', createdAt: new Date().toISOString() };
+      bookings.push(b);
+      localStorage.setItem('pm_bookings', JSON.stringify(bookings));
+      return { booking: b };
+    }
+    const id = url.split('/').pop();
+    if (method === 'PATCH') {
+      const idx = bookings.findIndex((b) => b.id === id);
+      if (idx !== -1) bookings[idx].status = body.status;
+      localStorage.setItem('pm_bookings', JSON.stringify(bookings));
+      return { booking: bookings[idx] };
+    }
+    if (method === 'DELETE') {
+      bookings = bookings.filter((b) => b.id !== id);
+      localStorage.setItem('pm_bookings', JSON.stringify(bookings));
+      return { deleted: true };
+    }
+  }
+
+  if (url.startsWith('/api/admin/settings')) {
+    const stored = localStorage.getItem('pm_settings');
+    const settings = stored ? JSON.parse(stored) : await (await fetch('data/settings.json')).json();
+    if (method === 'PUT') {
+      if (body.zoneCapacities) settings.zoneCapacities = body.zoneCapacities;
+      localStorage.setItem('pm_settings', JSON.stringify(settings));
+    }
+    return settings;
+  }
+
+  if (url.startsWith('/api/admin/blocks')) {
+    const stored = localStorage.getItem('pm_settings');
+    const settings = stored ? JSON.parse(stored) : await (await fetch('data/settings.json')).json();
+    settings.blockedDates = settings.blockedDates || [];
+    settings.blockedSlots = settings.blockedSlots || [];
+    if (method === 'POST') {
+      if (body.type === 'date') settings.blockedDates.push({ date: body.date, reason: body.reason });
+      if (body.type === 'slot') settings.blockedSlots.push({ date: body.date, time: body.time, reason: body.reason });
+    } else if (method === 'DELETE') {
+      if (body.type === 'date') settings.blockedDates = settings.blockedDates.filter((d) => d.date !== body.date);
+      if (body.type === 'slot') settings.blockedSlots = settings.blockedSlots.filter((s) => !(s.date === body.date && s.time === body.time));
+    }
+    localStorage.setItem('pm_settings', JSON.stringify(settings));
+    return settings;
+  }
+
+  if (url.startsWith('/api/admin/menu') && method === 'PUT') {
+    localStorage.setItem('pm_menu', JSON.stringify(body));
+    return { saved: true, menu: body };
+  }
+  return {};
 }
 
 function initAdminTabs() {
@@ -237,8 +312,14 @@ window.removeBlock = async (type, date, time) => {
 };
 
 async function loadAdminMenu() {
-  const res = await fetch('/api/menu');
-  currentMenu = await res.json();
+  try {
+    const res = await fetch('/api/menu');
+    if (!res.ok) throw new Error('fallback');
+    currentMenu = await res.json();
+  } catch {
+    const stored = localStorage.getItem('pm_menu');
+    currentMenu = stored ? JSON.parse(stored) : await (await fetch('data/menu.json')).json();
+  }
   renderAdminMenu();
 }
 
@@ -295,17 +376,27 @@ window.deleteMenuItem = async (section, idx) => {
 };
 
 async function loadAdminQr() {
-  const res = await fetch('/api/qrcode');
-  const data = await res.json();
-  document.getElementById('qrTargetUrl').textContent = data.url;
-  const box = document.getElementById('adminQrBox');
-  box.innerHTML = data.svg;
-  const svg = box.querySelector('svg');
-  if (svg) {
-    svg.style.width = '240px';
-    svg.style.height = '240px';
+  try {
+    const res = await fetch('/api/qrcode');
+    if (!res.ok) throw new Error('fallback');
+    const data = await res.json();
+    document.getElementById('qrTargetUrl').textContent = data.url;
+    const box = document.getElementById('adminQrBox');
+    box.innerHTML = data.svg;
+    const svg = box.querySelector('svg');
+    if (svg) {
+      svg.style.width = '240px';
+      svg.style.height = '240px';
+    }
+    document.getElementById('adminQrDownload').href = data.dataUrl;
+  } catch {
+    const menuUrl = new URL('menu.html', window.location.href).href;
+    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=121212&bgcolor=F4EFE6&data=${encodeURIComponent(menuUrl)}`;
+    document.getElementById('qrTargetUrl').textContent = menuUrl;
+    document.getElementById('adminQrBox').innerHTML = `<img src="${qrImgUrl}" alt="QR Menu Pub Mercerie" width="240" height="240" style="display:block;" />`;
+    document.getElementById('adminQrDownload').href = qrImgUrl;
+    document.getElementById('adminQrDownload').target = '_blank';
   }
-  document.getElementById('adminQrDownload').href = data.dataUrl;
 }
 
 function bindAdminForms() {

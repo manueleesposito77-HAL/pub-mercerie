@@ -19,11 +19,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   try {
-    const res = await fetch('/api/menu?public=1');
+    let res = await fetch('/api/menu?public=1');
+    if (!res.ok) throw new Error('fallback');
     menuData = await res.json();
     render();
   } catch {
-    container.innerHTML = '<div class="alert alert-error">Errore nel caricamento del menu. Riprova tra poco.</div>';
+    try {
+      const localStored = localStorage.getItem('pm_menu');
+      if (localStored) {
+        menuData = JSON.parse(localStored);
+      } else {
+        const res = await fetch('data/menu.json');
+        menuData = await res.json();
+      }
+      for (const k of Object.keys(menuData)) {
+        menuData[k] = (menuData[k] || []).filter((i) => i.available !== false);
+      }
+      render();
+    } catch {
+      container.innerHTML = '<div class="alert alert-error">Errore nel caricamento del menu. Riprova tra poco.</div>';
+    }
   }
 
   filterBtns.forEach((btn) => {

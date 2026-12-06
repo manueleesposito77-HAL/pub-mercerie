@@ -1,0 +1,215 @@
+{
+  "tapList": [
+    {
+      "id": "tap-1",
+      "name": "Sempione Hoppy",
+      "brewery": "Birrificio Rionale Roma",
+      "style": "American IPA",
+      "abv": "6.4%",
+      "format": "0.4L / 0.2L",
+      "price": "6.50€ / 4.00€",
+      "description": "Note agrumate di pompelmo rosa, resina di pino e finale secco e pulito.",
+      "available": true
+    },
+    {
+      "id": "tap-2",
+      "name": "Maiella Keller",
+      "brewery": "Officina Birra Laziale",
+      "style": "Keller Pils",
+      "abv": "4.9%",
+      "format": "0.4L / 0.2L",
+      "price": "6.00€ / 3.50€",
+      "description": "Non filtrata, fresca, erbacea con luppoli nobili tedeschi e bevuta scorrevole.",
+      "available": true
+    },
+    {
+      "id": "tap-3",
+      "name": "Velvet Mercerie",
+      "brewery": "Hop Lab Trastevere",
+      "style": "Oatmeal Stout",
+      "abv": "5.8%",
+      "format": "0.4L / 0.2L",
+      "price": "6.50€ / 4.00€",
+      "description": "Cremosa e vellutata, sentori di caffè tostato, cacao amaro e nocciola.",
+      "available": true
+    },
+    {
+      "id": "tap-4",
+      "name": "Aniene Sour",
+      "brewery": "Wild Ferment Roma",
+      "style": "Berliner Weisse / Sour",
+      "abv": "4.2%",
+      "format": "0.3L",
+      "price": "6.50€",
+      "description": "Acidità rinfrescante con aggiunta di marasche del territorio e scorza di lime.",
+      "available": true
+    },
+    {
+      "id": "tap-5",
+      "name": "Montesacro Haze",
+      "brewery": "Birrificio Indipendente",
+      "style": "NEIPA",
+      "abv": "6.8%",
+      "format": "0.4L / 0.2L",
+      "price": "7.00€ / 4.50€",
+      "description": "Torbida, succosa e tropicale con mango, frutto della passione e avena.",
+      "available": true
+    }
+  ],
+  "bottles": [
+    {
+      "id": "bot-1",
+      "name": "Saison du Quartier",
+      "brewery": "Fermento Artigiano",
+      "style": "Belgian Saison",
+      "abv": "6.2%",
+      "format": "33cl Bottiglia",
+      "price": "7.00€",
+      "description": "Speziata al pepe nero, coriandolo e scorza d'arancia amara.",
+      "available": true
+    },
+    {
+      "id": "bot-2",
+      "name": "Midnight Barrel",
+      "brewery": "Brasseria del Bosco",
+      "style": "Imperial Stout",
+      "abv": "10.5%",
+      "format": "33cl Bottiglia",
+      "price": "10.00€",
+      "description": "Affinata in botte di bourbon, note di vaniglia, legno e cioccolato fondente.",
+      "available": true
+    },
+    {
+      "id": "bot-3",
+      "name": "Zero Pensieri",
+      "brewery": "Free Hop Brewery",
+      "style": "Pale Ale (Gluten Free)",
+      "abv": "4.8%",
+      "format": "33cl Lattina",
+      "price": "6.00€",
+      "description": "Leggera, floreale e certificata senza glutine.",
+      "available": true
+    }
+  ],
+  "cocktails": [
+    {
+      "id": "ck-1",
+      "name": "Ex Mercerie Negroni",
+      "category": "Signature",
+      "ingredients": "Gin botanico romano, Vermouth Rosso infuso al rosmarino, Bitter affumicato, scorza d'arancia",
+      "aromaProfile": "Balsamico, amaro, leggermente affumicato",
+      "price": "10.00€",
+      "available": true
+    },
+    {
+      "id": "ck-2",
+      "name": "Sempione Mule",
+      "category": "Signature",
+      "ingredients": "Vodka artigianale, riduzione di birra IPA allo zenzero, lime fresco, ginger beer",
+      "aromaProfile": "Speziato, agrumato, luppolato",
+      "price": "9.50€",
+      "available": true
+    },
+    {
+      "id": "ck-3",
+      "name": "Via Maiella Old Fashioned",
+      "category": "Signature",
+      "ingredients": "Bourbon Whiskey, sciroppo di malto d'orzo tostato, Angostura, bitter al cacao",
+      "aromaProfile": "Caldo, maltato, avvolgente",
+      "price": "11.00€",
+      "available": true
+    },
+    {
+      "id": "ck-4",
+      "name": "Mezcal Paloma della Notte",
+      "category": "Signature",
+      "ingredients": "Mezcal artisanal, pompelmo rosa fresco, agave, soda al sale nero",
+      "aromaProfile": "Fumoso, fresco, sapido",
+      "price": "11.00€",
+      "available": true
+    },
+    {
+      "id": "ck-5",
+      "name": "Boulevardier Classico",
+      "category": "Classici",
+      "ingredients": "Bourbon o Rye Whiskey, Campari, Vermouth Dolce",
+      "aromaProfile": "Strutturato, amaricante, deciso",
+      "price": "9.00€",
+      "available": true
+    },
+    {
+      "id": "ck-6",
+      "name": "Gin Tonic Botanico",
+      "category": "Classici",
+      "ingredients": "Selezione di Gin artigianali, tonica premium, botanicals freschi",
+      "aromaProfile": "Secco, erbaceo, rinfrescante",
+      "price": "9.00€",
+      "available": true
+    }
+  ],
+  "food": [
+    {
+      "id": "fd-1",
+      "name": "Tagliere della Merceria",
+      "category": "Taglieri",
+      "description": "Selezione di salumi laziali, pecorino romano DOP, caciotta al tartufo, miele di castagno, giardiniera fatta in casa e focaccia calda.",
+      "allergens": "Glutine, Lattosio",
+      "price": "16.00€",
+      "available": true
+    },
+    {
+      "id": "fd-2",
+      "name": "Mercerie Smash Burger",
+      "category": "Burger",
+      "description": "Doppio smash burger di manzo maremmano, cheddar fuso, bacon croccante, cipolla caramellata alla Stout, salsa della casa e patate dippers.",
+      "allergens": "Glutine, Lattosio, Uova, Senape",
+      "price": "14.00€",
+      "available": true
+    },
+    {
+      "id": "fd-3",
+      "name": "Pulled Pork alla IPA",
+      "category": "Burger",
+      "description": "Spalla di maiale cotta a bassa temperatura 12 ore sfumata alla nostra IPA, coleslaw croccante e pane brioche artigianale.",
+      "allergens": "Glutine, Lattosio, Uova",
+      "price": "13.50€",
+      "available": true
+    },
+    {
+      "id": "fd-4",
+      "name": "Supplì del Quartiere (3 pz)",
+      "category": "Fritti & Sfizi",
+      "description": "Classico al ragù, cacio e pepe con guanciale croccante, e 'nduja & provola affumicata.",
+      "allergens": "Glutine, Lattosio, Uova",
+      "price": "8.00€",
+      "available": true
+    },
+    {
+      "id": "fd-5",
+      "name": "Guacamole Espresso & Nachos",
+      "category": "Fritti & Sfizi",
+      "description": "Avocado fresco schiacciato al momento con lime, coriandolo, cipolla rossa, jalapeño e tortillas croccanti.",
+      "allergens": "Nessuno",
+      "price": "8.00€",
+      "available": true
+    },
+    {
+      "id": "fd-6",
+      "name": "Patate Rustiche & Salsa Cheddar Bacon",
+      "category": "Fritti & Sfizi",
+      "description": "Patate tagliate a mano con buccia, fonduta di cheddar artigianale e crumble di bacon.",
+      "allergens": "Lattosio",
+      "price": "7.50€",
+      "available": true
+    },
+    {
+      "id": "fd-6",
+      "name": "Birramisù della Casa",
+      "category": "Dolci",
+      "description": "Rivisitazione del tiramisù con savoiardi inzuppati nella nostra Oatmeal Stout e crema al mascarpone.",
+      "allergens": "Glutine, Lattosio, Uova",
+      "price": "6.50€",
+      "available": true
+    }
+  ]
+}

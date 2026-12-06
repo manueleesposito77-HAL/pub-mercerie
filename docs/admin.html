@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Area Staff &amp; Admin | Pub Mercerie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .admin-shell {
+      padding: 6rem 0 4rem;
+    }
+    .login-card {
+      max-width: 420px;
+      margin: 4rem auto;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .kpi-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+    }
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      color: var(--accent-amber);
+      margin-top: 0.25rem;
+    }
+    .admin-panel {
+      display: none;
+    }
+    .admin-panel.active {
+      display: block;
+    }
+    .card-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media print {
+      .navbar, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar no-print">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-logo">
+        <span class="brand-monogram">PM</span>
+        <span class="brand-text">
+          <span class="brand-name">Pub Mercerie</span>
+          <span class="brand-sub">Staff Dashboard</span>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <a href="menu.html" class="btn btn-outline btn-sm">Menu QR</a>
+        <a href="index.html" class="btn btn-outline btn-sm">Sito Pubblico</a>
+        <button id="logoutBtn" class="btn btn-bordeaux btn-sm" style="display: none;">Esci</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-shell">
+    <!-- Login View -->
+    <section id="loginSection" class="login-card">
+      <span class="section-eyebrow">Accesso Riservato</span>
+      <h1 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Dashboard Staff</h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem;">
+        Inserisci la password dello staff per gestire prenotazioni, blocchi e menu.
+      </p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" class="form-control" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Accedi</button>
+        <div id="loginError"></div>
+      </form>
+    </section>
+
+    <!-- Dashboard Content -->
+    <section id="dashboardSection" style="display: none;">
+      <div class="menu-tabs no-print" id="adminNavTabs">
+        <button class="tab-btn active" data-panel="panelBookings">Prenotazioni</button>
+        <button class="tab-btn" data-panel="panelBlocks">Blocchi &amp; Capienze</button>
+        <button class="tab-btn" data-panel="panelMenu">Gestione Menu</button>
+        <button class="tab-btn" data-panel="panelQr">QR Code Tavoli</button>
+      </div>
+
+      <!-- PANEL 1: PRENOTAZIONI -->
+      <div id="panelBookings" class="admin-panel active">
+        <div class="card-box" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+          <div>
+            <h2 style="font-size: 1.45rem;">Prenotazioni del Giorno</h2>
+            <p style="color: var(--text-secondary); font-size: 0.88rem;">Visualizza, filtra o aggiungi prenotazioni telefoniche.</p>
+          </div>
+          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <input type="date" id="adminDateFilter" class="form-control" style="width: auto;" />
+            <button id="showAllBookingsBtn" class="btn btn-outline btn-sm">Mostra Tutte</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Prenotazioni Confermate</div>
+            <div class="kpi-value" id="kpiCount">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Totale Coperti</div>
+            <div class="kpi-value" id="kpiGuests">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Prenotazioni Telefoniche</div>
+            <div class="kpi-value" id="kpiPhone">0</div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--accent-amber);">+ Nuova Prenotazione Telefonica / Manuale</h3>
+          <form id="manualBookingForm" class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="mDate">Data *</label>
+              <input type="date" id="mDate" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="mTime">Orario *</label>
+              <select id="mTime" class="form-control" required>
+                <option value="18:00">18:00</option><option value="18:30">18:30</option>
+                <option value="19:00">19:00</option><option value="19:30">19:30</option>
+                <option value="20:00">20:00</option><option value="20:30">20:30</option>
+                <option value="21:00" selected>21:00</option><option value="21:30">21:30</option>
+                <option value="22:00">22:00</option><option value="22:30">22:30</option>
+                <option value="23:00">23:00</option><option value="23:30">23:30</option>
+                <option value="00:00">00:00</option><option value="00:30">00:30</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mGuests">Persone *</label>
+              <input type="number" id="mGuests" min="1" max="30" value="2" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="mZone">Zona</label>
+              <select id="mZone" class="form-control">
+                <option value="Interno">Interno</option>
+                <option value="Bancone">Bancone</option>
+                <option value="Dehors">Dehors</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="mFirstName">Nome &amp; Cognome *</label>
+              <input type="text" id="mFirstName" class="form-control" placeholder="Es. Marco Bianchi" required />
+            </div>
+            <div class="form-group">
+              <label for="mPhone">Telefono *</label>
+              <input type="tel" id="mPhone" class="form-control" placeholder="333..." required />
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="mNotes">Note</label>
+              <input type="text" id="mNotes" class="form-control" placeholder="Tavolo vicino bancone, compleanno..." />
+            </div>
+            <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+              <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; color: var(--text-secondary);">
+                <input type="checkbox" id="mForce" /> Forza inserimento anche se capienza piena
+              </label>
+              <button type="submit" class="btn btn-primary btn-sm">Aggiungi Prenotazione</button>
+            </div>
+          </form>
+          <div id="manualFeedback"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="bookingsTable">
+            <thead>
+              <tr>
+                <th>Codice</th>
+                <th>Data</th>
+                <th>Ora</th>
+                <th>Persone</th>
+                <th>Zona</th>
+                <th>Cliente</th>
+                <th>Telefono</th>
+                <th>Origine</th>
+                <th>Stato</th>
+                <th class="no-sort">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PANEL 2: BLOCCHI & CAPIENZE -->
+      <div id="panelBlocks" class="admin-panel">
+        <div class="form-grid form-grid-2">
+          <div class="card-box">
+            <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--accent-amber);">Blocca Data o Fascia Oraria</h3>
+            <form id="blockForm" class="form-grid">
+              <div class="form-group">
+                <label for="bType">Tipo di blocco</label>
+                <select id="bType" class="form-control">
+                  <option value="date">Intera Giornata (Evento privato / Chiusura)</option>
+                  <option value="slot">Singola Fascia Oraria</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bDate">Data *</label>
+                <input type="date" id="bDate" class="form-control" required />
+              </div>
+              <div class="form-group" id="bTimeGroup" style="display: none;">
+                <label for="bTime">Orario</label>
+                <select id="bTime" class="form-control">
+                  <option value="18:00">18:00</option><option value="18:30">18:30</option>
+                  <option value="19:00">19:00</option><option value="19:30">19:30</option>
+                  <option value="20:00">20:00</option><option value="20:30">20:30</option>
+                  <option value="21:00">21:00</option><option value="21:30">21:30</option>
+                  <option value="22:00">22:00</option><option value="22:30">22:30</option>
+                  <option value="23:00">23:00</option><option value="23:30">23:30</option>
+                  <option value="00:00">00:00</option><option value="00:30">00:30</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bReason">Motivo (visibile come etichetta)</label>
+                <input type="text" id="bReason" class="form-control" value="Evento privato" />
+              </div>
+              <button type="submit" class="btn btn-bordeaux">Applica Blocco</button>
+            </form>
+          </div>
+
+          <div class="card-box">
+            <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--accent-amber);">Capienze per Zona</h3>
+            <form id="capacitiesForm" class="form-grid">
+              <div class="form-group">
+                <label for="capInterno">Posti Interno</label>
+                <input type="number" id="capInterno" min="0" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label for="capBancone">Posti Bancone</label>
+                <input type="number" id="capBancone" min="0" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label for="capDehors">Posti Dehors / Esterno</label>
+                <input type="number" id="capDehors" min="0" class="form-control" />
+              </div>
+              <button type="submit" class="btn btn-primary">Salva Capienze</button>
+              <div id="capFeedback"></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Blocchi Attivi</h3>
+          <div id="activeBlocksList" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
+        </div>
+      </div>
+
+      <!-- PANEL 3: GESTIONE MENU -->
+      <div id="panelMenu" class="admin-panel">
+        <div class="card-box">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--accent-amber);">+ Aggiungi Nuova Voce al Menu</h3>
+          <form id="addMenuItemForm" class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="miSection">Sezione *</label>
+              <select id="miSection" class="form-control">
+                <option value="tapList">Birre alla Spina</option>
+                <option value="bottles">Bottiglie &amp; Lattine</option>
+                <option value="cocktails">Signature &amp; Cocktail</option>
+                <option value="food">Food &amp; Sfizi</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="miName">Nome *</label>
+              <input type="text" id="miName" class="form-control" placeholder="Es. Roma Pale Ale" required />
+            </div>
+            <div class="form-group">
+              <label for="miSub">Birrificio / Categoria / Profilo</label>
+              <input type="text" id="miSub" class="form-control" placeholder="Es. Birrificio Rionale oppure Signature" />
+            </div>
+            <div class="form-group">
+              <label for="miStyle">Stile / ABV / Formato</label>
+              <input type="text" id="miStyle" class="form-control" placeholder="Es. IPA · 6.2% · 0.4L" />
+            </div>
+            <div class="form-group">
+              <label for="miPrice">Prezzo *</label>
+              <input type="text" id="miPrice" class="form-control" placeholder="Es. 6.50€" required />
+            </div>
+            <div class="form-group">
+              <label for="miDesc">Descrizione / Ingredienti</label>
+              <input type="text" id="miDesc" class="form-control" placeholder="Note degustazione o ingredienti" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-primary btn-sm">Aggiungi e Salva Menu</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="adminMenuSections"></div>
+      </div>
+
+      <!-- PANEL 4: QR CODE TAVOLI -->
+      <div id="panelQr" class="admin-panel">
+        <div class="card-box" style="text-align: center; max-width: 520px; margin: 0 auto;">
+          <h2 style="font-size: 1.6rem; margin-bottom: 0.4rem;">Pub Mercerie — Menu QR</h2>
+          <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.25rem;">
+            Stampa questo QR Code e posizionalo sui tavoli o al bancone per aprire subito <code id="qrTargetUrl"></code>
+          </p>
+          <div id="adminQrBox" style="background: #F4EFE6; padding: 1.25rem; border-radius: 12px; display: inline-block; margin-bottom: 1.25rem;"></div>
+          <div class="no-print" style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <a id="adminQrDownload" download="pub-mercerie-qr-tavoli.png" class="btn btn-primary">Scarica PNG</a>
+            <button onclick="window.print()" class="btn btn-outline">Stampa Locandina</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -323,7 +323,7 @@ h1, h2, h3, h4, .font-display {
   display: flex;
   align-items: center;
   padding: 7rem 0 4.5rem;
-  background: url('/images/hero-pub.jpg') center center / cover no-repeat;
+  background: url('../images/hero-pub.jpg') center center / cover no-repeat;
   isolation: isolate;
 }
 

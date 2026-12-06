@@ -39,10 +39,20 @@ async function initMenuPreview() {
 
   try {
     const res = await fetch('/api/menu?public=1');
+    if (!res.ok) throw new Error('fallback');
     cachedMenu = await res.json();
     renderMenuCategory('tapList', grid);
   } catch {
-    grid.innerHTML = '<p style="color: var(--text-secondary);">Impossibile caricare il menu al momento.</p>';
+    try {
+      const stored = localStorage.getItem('pm_menu');
+      cachedMenu = stored ? JSON.parse(stored) : await (await fetch('data/menu.json')).json();
+      for (const k of Object.keys(cachedMenu)) {
+        cachedMenu[k] = (cachedMenu[k] || []).filter((i) => i.available !== false);
+      }
+      renderMenuCategory('tapList', grid);
+    } catch {
+      grid.innerHTML = '<p style="color: var(--text-secondary);">Impossibile caricare il menu al momento.</p>';
+    }
   }
 
   tabs.forEach((tab) => {
@@ -121,9 +131,13 @@ function initBookingSystem() {
     });
 
     try {
+      let data;
       const res = await fetch(`/api/availability?${params}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Errore');
+      if (res.ok) {
+        data = await res.json();
+      } else {
+        data = await computeStaticAvailability(dateInput.value, Number(guestsSelect.value), zoneSelect.value);
+      }
 
       slotsContainer.innerHTML = data.slots
         .map((slot) => {
@@ -185,15 +199,20 @@ function initBookingSystem() {
     submitBtn.textContent = 'Verifica e conferma...';
 
     try {
+      let data;
       const res = await fetch('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      const data = await res.json();
 
-      if (!res.ok) {
-        throw new Error(data.error || 'Impossibile completare la prenotazione.');
+      if (res.ok) {
+        data = await res.json();
+      } else if (res.status === 404 || res.status === 405) {
+        data = saveStaticBooking(payload);
+      } else {
+        const errData = await res.json();
+        throw new Error(errData.error || 'Impossibile completare la prenotazione.');
       }
 
       feedback.innerHTML = `
@@ -229,15 +248,24 @@ function initQrModal() {
   openBtn.addEventListener('click', async () => {
     modal.classList.add('open');
     if (!svgBox.innerHTML) {
-      const res = await fetch('/api/qrcode');
-      const data = await res.json();
-      svgBox.innerHTML = data.svg;
-      const svgEl = svgBox.querySelector('svg');
-      if (svgEl) {
-        svgEl.style.width = '200px';
-        svgEl.style.height = '200px';
+      try {
+        const res = await fetch('/api/qrcode');
+        if (!res.ok) throw new Error('fallback');
+        const data = await res.json();
+        svgBox.innerHTML = data.svg;
+        const svgEl = svgBox.querySelector('svg');
+        if (svgEl) {
+          svgEl.style.width = '200px';
+          svgEl.style.height = '200px';
+        }
+        dlLink.href = data.dataUrl;
+      } catch {
+        const menuUrl = new URL('menu.html', window.location.href).href;
+        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&color=121212&bgcolor=F4EFE6&data=${encodeURIComponent(menuUrl)}`;
+        svgBox.innerHTML = `<img src="${qrImgUrl}" alt="QR Menu Pub Mercerie" width="200" height="200" style="display:block;" />`;
+        dlLink.href = qrImgUrl;
+        dlLink.target = '_blank';
       }
-      dlLink.href = data.dataUrl;
     }
   });
 
@@ -273,4 +301,70 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+// --- Fallback Statico per GitHub Pages ---
+async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indifferente') {
+  const storedSettings = localStorage.getItem('pm_settings');
+  const settings = storedSettings ? JSON.parse(storedSettings) : await (await fetch('data/settings.json')).json();
+  const bookings = JSON.parse(localStorage.getItem('pm_bookings') || '[]');
+  const slots = settings.slots || [];
+  const occupancyCount = settings.occupancySlotsCount || 3;
+  const zoneCapacities = settings.zoneCapacities || { Interno: 24, Bancone: 8, Dehors: 12 };
+  const totalCapacity = Object.values(zoneCapacities).reduce((a, b) => a + b, 0);
+
+  const isMonday = new Date(`${date}T12:00:00`).getDay() === 1;
+  const blockedDate = (settings.blockedDates || []).find((b) => b.date === date);
+  const activeBookings = bookings.filter((b) => b.date === date && b.status === 'confirmed');
+
+  const occ = slots.map(() => ({
+    total: 0,
+    byZone: Object.keys(zoneCapacities).reduce((acc, z) => ({ ...acc, [z]: 0 }), {})
+  }));
+
+  for (const b of activeBookings) {
+    const startIdx = slots.indexOf(b.time);
+    if (startIdx === -1) continue;
+    const zKey = zoneCapacities[b.zone] !== undefined ? b.zone : 'Interno';
+    for (let i = 0; i < occupancyCount && startIdx + i < slots.length; i++) {
+      occ[startIdx + i].total += b.guests;
+      occ[startIdx + i].byZone[zKey] += b.guests;
+    }
+  }
+
+  return {
+    date,
+    slots: slots.map((time, idx) => {
+      if (isMonday) return { time, available: false, remaining: 0, reason: 'Chiuso (Lunedì)' };
+      if (blockedDate) return { time, available: false, remaining: 0, reason: blockedDate.reason || 'Chiuso' };
+      const blockedSlot = (settings.blockedSlots || []).find((s) => s.date === date && s.time === time);
+      if (blockedSlot) return { time, available: false, remaining: 0, reason: blockedSlot.reason || 'Non disponibile' };
+
+      let minRem = Infinity;
+      for (let i = 0; i < occupancyCount && idx + i < slots.length; i++) {
+        const sOcc = occ[idx + i];
+        const rem = requestedZone !== 'Indifferente' && zoneCapacities[requestedZone] !== undefined
+          ? zoneCapacities[requestedZone] - (sOcc.byZone[requestedZone] || 0)
+          : totalCapacity - sOcc.total;
+        minRem = Math.min(minRem, rem);
+      }
+      const remaining = Math.max(0, minRem);
+      return { time, available: remaining >= guests, remaining, reason: remaining >= guests ? null : 'Esaurito' };
+    })
+  };
+}
+
+function saveStaticBooking(payload) {
+  const bookings = JSON.parse(localStorage.getItem('pm_bookings') || '[]');
+  const code = `PM-${Math.random().toString(16).slice(2, 8).toUpperCase()}`;
+  const booking = {
+    id: code,
+    ...payload,
+    source: 'web',
+    status: 'confirmed',
+    createdAt: new Date().toISOString()
+  };
+  bookings.push(booking);
+  localStorage.setItem('pm_bookings', JSON.stringify(bookings));
+  return { message: 'Prenotazione confermata!', booking };
 }

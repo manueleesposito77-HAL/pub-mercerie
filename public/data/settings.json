@@ -1,0 +1,29 @@
+{
+  "venueName": "Pub Mercerie",
+  "address": "Via Maiella 9, 00141 Roma (Piazza Sempione / Montesacro)",
+  "openingHours": "Mar-Dom 18:00 - 02:00 (Lunedì chiuso)",
+  "slots": [
+    "18:00",
+    "18:30",
+    "19:00",
+    "19:30",
+    "20:00",
+    "20:30",
+    "21:00",
+    "21:30",
+    "22:00",
+    "22:30",
+    "23:00",
+    "23:30",
+    "00:00",
+    "00:30"
+  ],
+  "occupancySlotsCount": 3,
+  "zoneCapacities": {
+    "Interno": 24,
+    "Bancone": 8,
+    "Dehors": 12
+  },
+  "blockedDates": [],
+  "blockedSlots": []
+}

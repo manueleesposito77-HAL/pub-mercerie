@@ -1,0 +1,504 @@
+/* ==========================================================================
+   PUB MERCERIE - Admin Dashboard Logic
+   ========================================================================== */
+
+let authToken = sessionStorage.getItem('pm_admin_token') || '';
+let currentMenu = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+  const loginForm = document.getElementById('loginForm');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  if (authToken) {
+    showDashboard();
+  }
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const password = document.getElementById('adminPassword').value;
+    const errBox = document.getElementById('loginError');
+    errBox.innerHTML = '';
+
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      if (res.status === 404 || res.status === 405) {
+        if (password !== 'Mercerie2026!') throw new Error('Password errata.');
+        authToken = 'static-demo-token';
+      } else {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Accesso negato');
+        authToken = data.token;
+      }
+
+      sessionStorage.setItem('pm_admin_token', authToken);
+      showDashboard();
+    } catch (err) {
+      errBox.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+    }
+  });
+
+  logoutBtn.addEventListener('click', () => {
+    sessionStorage.removeItem('pm_admin_token');
+    authToken = '';
+    location.reload();
+  });
+
+  initAdminTabs();
+});
+
+async function apiFetch(url, options = {}) {
+  if (authToken === 'static-demo-token') {
+    return handleStaticAdminApi(url, options);
+  }
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${authToken}`,
+      ...(options.headers || {})
+    }
+  });
+  if (res.status === 404 || res.status === 405) {
+    return handleStaticAdminApi(url, options);
+  }
+  if (res.status === 401) {
+    sessionStorage.removeItem('pm_admin_token');
+    authToken = '';
+    location.reload();
+  }
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Errore API');
+  return data;
+}
+
+async function handleStaticAdminApi(url, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  const body = options.body ? JSON.parse(options.body) : {};
+
+  if (url.startsWith('/api/admin/bookings')) {
+    let bookings = JSON.parse(localStorage.getItem('pm_bookings') || '[]');
+    if (method === 'GET') {
+      const qDate = new URL(url, window.location.origin).searchParams.get('date');
+      const filtered = qDate ? bookings.filter((b) => b.date === qDate) : bookings;
+      return { bookings: filtered, availability: [] };
+    }
+    if (method === 'POST') {
+      const b = { id: `PM-${Math.random().toString(16).slice(2, 8).toUpperCase()}`, ...body, source: 'phone', status: 'confirmed', createdAt: new Date().toISOString() };
+      bookings.push(b);
+      localStorage.setItem('pm_bookings', JSON.stringify(bookings));
+      return { booking: b };
+    }
+    const id = url.split('/').pop();
+    if (method === 'PATCH') {
+      const idx = bookings.findIndex((b) => b.id === id);
+      if (idx !== -1) bookings[idx].status = body.status;
+      localStorage.setItem('pm_bookings', JSON.stringify(bookings));
+      return { booking: bookings[idx] };
+    }
+    if (method === 'DELETE') {
+      bookings = bookings.filter((b) => b.id !== id);
+      localStorage.setItem('pm_bookings', JSON.stringify(bookings));
+      return { deleted: true };
+    }
+  }
+
+  if (url.startsWith('/api/admin/settings')) {
+    const stored = localStorage.getItem('pm_settings');
+    const settings = stored ? JSON.parse(stored) : await (await fetch('data/settings.json')).json();
+    if (method === 'PUT') {
+      if (body.zoneCapacities) settings.zoneCapacities = body.zoneCapacities;
+      localStorage.setItem('pm_settings', JSON.stringify(settings));
+    }
+    return settings;
+  }
+
+  if (url.startsWith('/api/admin/blocks')) {
+    const stored = localStorage.getItem('pm_settings');
+    const settings = stored ? JSON.parse(stored) : await (await fetch('data/settings.json')).json();
+    settings.blockedDates = settings.blockedDates || [];
+    settings.blockedSlots = settings.blockedSlots || [];
+    if (method === 'POST') {
+      if (body.type === 'date') settings.blockedDates.push({ date: body.date, reason: body.reason });
+      if (body.type === 'slot') settings.blockedSlots.push({ date: body.date, time: body.time, reason: body.reason });
+    } else if (method === 'DELETE') {
+      if (body.type === 'date') settings.blockedDates = settings.blockedDates.filter((d) => d.date !== body.date);
+      if (body.type === 'slot') settings.blockedSlots = settings.blockedSlots.filter((s) => !(s.date === body.date && s.time === body.time));
+    }
+    localStorage.setItem('pm_settings', JSON.stringify(settings));
+    return settings;
+  }
+
+  if (url.startsWith('/api/admin/menu') && method === 'PUT') {
+    localStorage.setItem('pm_menu', JSON.stringify(body));
+    return { saved: true, menu: body };
+  }
+  return {};
+}
+
+function initAdminTabs() {
+  const tabs = document.querySelectorAll('#adminNavTabs .tab-btn');
+  const panels = document.querySelectorAll('.admin-panel');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((t) => t.classList.remove('active'));
+      panels.forEach((p) => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.panel).classList.add('active');
+    });
+  });
+}
+
+async function showDashboard() {
+  document.getElementById('loginSection').style.display = 'none';
+  document.getElementById('dashboardSection').style.display = 'block';
+  document.getElementById('logoutBtn').style.display = 'inline-flex';
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('adminDateFilter').value = today;
+  document.getElementById('mDate').value = today;
+  document.getElementById('bDate').value = today;
+
+  await Promise.all([loadBookings(today), loadSettings(), loadAdminMenu(), loadAdminQr()]);
+  bindAdminForms();
+}
+
+// --- Prenotazioni ---
+async function loadBookings(date = '') {
+  const query = date ? `?date=${encodeURIComponent(date)}` : '';
+  const data = await apiFetch(`/api/admin/bookings${query}`);
+  const bookings = data.bookings || [];
+
+  const confirmed = bookings.filter((b) => b.status === 'confirmed');
+  document.getElementById('kpiCount').textContent = confirmed.length;
+  document.getElementById('kpiGuests').textContent = confirmed.reduce((s, b) => s + b.guests, 0);
+  document.getElementById('kpiPhone').textContent = confirmed.filter((b) => b.source === 'phone').length;
+
+  const tbody = document.getElementById('bookingsTbody');
+  if (!bookings.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color: var(--text-secondary);">Nessuna prenotazione trovata.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = bookings
+    .map(
+      (b) => `
+    <tr>
+      <td><strong>${esc(b.id)}</strong></td>
+      <td>${esc(b.date)}</td>
+      <td>${esc(b.time)}</td>
+      <td>${b.guests}</td>
+      <td>${esc(b.zone)}</td>
+      <td>${esc(b.firstName)} ${esc(b.lastName || '')}${b.notes ? `<br><small style="color:var(--text-muted)">${esc(b.notes)}</small>` : ''}</td>
+      <td><a href="tel:${esc(b.phone)}" style="color: var(--accent-amber);">${esc(b.phone)}</a></td>
+      <td><span class="badge">${b.source === 'phone' ? 'Telefono' : 'Web'}</span></td>
+      <td><span class="badge ${b.status === 'cancelled' ? 'badge-bordeaux' : ''}">${b.status === 'confirmed' ? 'Confermata' : 'Annullata'}</span></td>
+      <td>
+        <div style="display:flex; gap:0.35rem;">
+          <button class="btn btn-outline btn-sm" onclick="toggleBookingStatus('${esc(b.id)}', '${b.status}')">${b.status === 'confirmed' ? 'Annulla' : 'Ripristina'}</button>
+          <button class="btn btn-bordeaux btn-sm" onclick="deleteBooking('${esc(b.id)}')">Elimina</button>
+        </div>
+      </td>
+    </tr>
+  `
+    )
+    .join('');
+
+  makeTableSortable('#bookingsTable');
+}
+
+window.toggleBookingStatus = async (id, currentStatus) => {
+  const next = currentStatus === 'confirmed' ? 'cancelled' : 'confirmed';
+  await apiFetch(`/api/admin/bookings/${id}`, { method: 'PATCH', body: JSON.stringify({ status: next }) });
+  await loadBookings(document.getElementById('adminDateFilter').value);
+};
+
+window.deleteBooking = async (id) => {
+  if (!confirm('Eliminare definitivamente questa prenotazione?')) return;
+  await apiFetch(`/api/admin/bookings/${id}`, { method: 'DELETE' });
+  await loadBookings(document.getElementById('adminDateFilter').value);
+};
+
+// --- Funzione Universale Ordinamento Tabelle ---
+function makeTableSortable(selector) {
+  const table = document.querySelector(selector);
+  if (!table) return;
+  const headers = table.querySelectorAll('thead th:not(.no-sort)');
+
+  headers.forEach((th, colIndex) => {
+    if (th.dataset.sortBound) return;
+    th.dataset.sortBound = '1';
+
+    let indicator = th.querySelector('.sort-indicator');
+    if (!indicator) {
+      indicator = document.createElement('span');
+      indicator.className = 'sort-indicator';
+      th.appendChild(indicator);
+    }
+
+    th.addEventListener('click', () => {
+      const tbody = table.querySelector('tbody');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      if (rows.length <= 1 && rows[0]?.children.length === 1) return;
+
+      const isAsc = th.dataset.dir !== 'asc';
+      headers.forEach((h) => {
+        h.dataset.dir = '';
+        const ind = h.querySelector('.sort-indicator');
+        if (ind) ind.textContent = '';
+      });
+
+      th.dataset.dir = isAsc ? 'asc' : 'desc';
+      indicator.textContent = isAsc ? '▲' : '▼';
+
+      rows.sort((a, b) => {
+        const aText = (a.children[colIndex]?.textContent || '').trim();
+        const bText = (b.children[colIndex]?.textContent || '').trim();
+        const aNum = parseFloat(aText);
+        const bNum = parseFloat(bText);
+        if (!isNaN(aNum) && !isNaN(bNum) && String(aNum) === aText && String(bNum) === bText) {
+          return isAsc ? aNum - bNum : bNum - aNum;
+        }
+        return isAsc ? aText.localeCompare(bText, 'it') : bText.localeCompare(aText, 'it');
+      });
+
+      rows.forEach((r) => tbody.appendChild(r));
+    });
+  });
+}
+
+// --- Impostazioni, Blocchi & Menu ---
+async function loadSettings() {
+  const settings = await apiFetch('/api/admin/settings');
+  const caps = settings.zoneCapacities || {};
+  document.getElementById('capInterno').value = caps.Interno ?? 24;
+  document.getElementById('capBancone').value = caps.Bancone ?? 8;
+  document.getElementById('capDehors').value = caps.Dehors ?? 12;
+
+  const list = document.getElementById('activeBlocksList');
+  const dates = (settings.blockedDates || []).map((d) => ({ type: 'date', ...d }));
+  const slots = (settings.blockedSlots || []).map((s) => ({ type: 'slot', ...s }));
+  const all = [...dates, ...slots];
+
+  if (!all.length) {
+    list.innerHTML = '<p style="color: var(--text-secondary);">Nessun blocco attivo.</p>';
+    return;
+  }
+
+  list.innerHTML = all
+    .map(
+      (b) => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0.9rem; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:6px;">
+      <div>
+        <strong>${esc(b.date)} ${b.time ? `alle ${esc(b.time)}` : '(Intera giornata)'}</strong>
+        <span style="color: var(--text-secondary); margin-left: 0.5rem;">— ${esc(b.reason)}</span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="removeBlock('${b.type}', '${esc(b.date)}', '${esc(b.time || '')}')">Sblocca</button>
+    </div>
+  `
+    )
+    .join('');
+}
+
+window.removeBlock = async (type, date, time) => {
+  await apiFetch('/api/admin/blocks', {
+    method: 'DELETE',
+    body: JSON.stringify({ type, date, time })
+  });
+  await loadSettings();
+};
+
+async function loadAdminMenu() {
+  try {
+    const res = await fetch('/api/menu');
+    if (!res.ok) throw new Error('fallback');
+    currentMenu = await res.json();
+  } catch {
+    const stored = localStorage.getItem('pm_menu');
+    currentMenu = stored ? JSON.parse(stored) : await (await fetch('data/menu.json')).json();
+  }
+  renderAdminMenu();
+}
+
+function renderAdminMenu() {
+  const container = document.getElementById('adminMenuSections');
+  const labels = {
+    tapList: 'Birre alla Spina',
+    bottles: 'Bottiglie & Lattine',
+    cocktails: 'Signature & Cocktail',
+    food: 'Food & Sfizi'
+  };
+
+  container.innerHTML = Object.keys(labels)
+    .map((key) => {
+      const items = currentMenu[key] || [];
+      return `
+        <div class="card-box">
+          <h3 style="font-size: 1.25rem; color: var(--accent-amber); margin-bottom: 1rem;">${labels[key]} (${items.length})</h3>
+          <div style="display:flex; flex-direction:column; gap:0.6rem;">
+            ${items
+              .map(
+                (item, idx) => `
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:6px;">
+                <div>
+                  <strong>${esc(item.name)}</strong> — <span style="color: var(--accent-amber);">${esc(item.price)}</span>
+                  <div style="font-size:0.8rem; color: var(--text-secondary);">${esc(item.style || item.category || '')} ${esc(item.brewery || item.aromaProfile || '')}</div>
+                </div>
+                <div style="display:flex; gap:0.45rem;">
+                  <button class="btn btn-outline btn-sm" onclick="toggleMenuItem('${key}', ${idx})">${item.available !== false ? 'Segna Esaurito' : 'Riattiva'}</button>
+                  <button class="btn btn-bordeaux btn-sm" onclick="deleteMenuItem('${key}', ${idx})">Elimina</button>
+                </div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+window.toggleMenuItem = async (section, idx) => {
+  const item = currentMenu[section][idx];
+  item.available = item.available === false;
+  await apiFetch('/api/admin/menu', { method: 'PUT', body: JSON.stringify(currentMenu) });
+  renderAdminMenu();
+};
+
+window.deleteMenuItem = async (section, idx) => {
+  currentMenu[section].splice(idx, 1);
+  await apiFetch('/api/admin/menu', { method: 'PUT', body: JSON.stringify(currentMenu) });
+  renderAdminMenu();
+};
+
+async function loadAdminQr() {
+  try {
+    const res = await fetch('/api/qrcode');
+    if (!res.ok) throw new Error('fallback');
+    const data = await res.json();
+    document.getElementById('qrTargetUrl').textContent = data.url;
+    const box = document.getElementById('adminQrBox');
+    box.innerHTML = data.svg;
+    const svg = box.querySelector('svg');
+    if (svg) {
+      svg.style.width = '240px';
+      svg.style.height = '240px';
+    }
+    document.getElementById('adminQrDownload').href = data.dataUrl;
+  } catch {
+    const menuUrl = new URL('menu.html', window.location.href).href;
+    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=121212&bgcolor=F4EFE6&data=${encodeURIComponent(menuUrl)}`;
+    document.getElementById('qrTargetUrl').textContent = menuUrl;
+    document.getElementById('adminQrBox').innerHTML = `<img src="${qrImgUrl}" alt="QR Menu Pub Mercerie" width="240" height="240" style="display:block;" />`;
+    document.getElementById('adminQrDownload').href = qrImgUrl;
+    document.getElementById('adminQrDownload').target = '_blank';
+  }
+}
+
+function bindAdminForms() {
+  document.getElementById('adminDateFilter').addEventListener('change', (e) => loadBookings(e.target.value));
+  document.getElementById('showAllBookingsBtn').addEventListener('click', () => {
+    document.getElementById('adminDateFilter').value = '';
+    loadBookings('');
+  });
+
+  document.getElementById('manualBookingForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('manualFeedback');
+    fb.innerHTML = '';
+    try {
+      await apiFetch('/api/admin/bookings', {
+        method: 'POST',
+        body: JSON.stringify({
+          date: document.getElementById('mDate').value,
+          time: document.getElementById('mTime').value,
+          guests: Number(document.getElementById('mGuests').value),
+          zone: document.getElementById('mZone').value,
+          firstName: document.getElementById('mFirstName').value,
+          phone: document.getElementById('mPhone').value,
+          notes: document.getElementById('mNotes').value,
+          force: document.getElementById('mForce').checked
+        })
+      });
+      fb.innerHTML = '<div class="alert alert-success">Prenotazione telefonica aggiunta e posti aggiornati.</div>';
+      e.target.reset();
+      document.getElementById('mDate').value = document.getElementById('adminDateFilter').value || new Date().toISOString().split('T')[0];
+      await loadBookings(document.getElementById('adminDateFilter').value);
+    } catch (err) {
+      fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+    }
+  });
+
+  document.getElementById('bType').addEventListener('change', (e) => {
+    document.getElementById('bTimeGroup').style.display = e.target.value === 'slot' ? 'flex' : 'none';
+  });
+
+  document.getElementById('blockForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await apiFetch('/api/admin/blocks', {
+      method: 'POST',
+      body: JSON.stringify({
+        type: document.getElementById('bType').value,
+        date: document.getElementById('bDate').value,
+        time: document.getElementById('bTime').value,
+        reason: document.getElementById('bReason').value
+      })
+    });
+    await loadSettings();
+  });
+
+  document.getElementById('capacitiesForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await apiFetch('/api/admin/settings', {
+      method: 'PUT',
+      body: JSON.stringify({
+        zoneCapacities: {
+          Interno: Number(document.getElementById('capInterno').value),
+          Bancone: Number(document.getElementById('capBancone').value),
+          Dehors: Number(document.getElementById('capDehors').value)
+        }
+      })
+    });
+    document.getElementById('capFeedback').innerHTML = '<div class="alert alert-success">Capienze salvate.</div>';
+  });
+
+  document.getElementById('addMenuItemForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const section = document.getElementById('miSection').value;
+    const item = {
+      id: `${section}-${Date.now()}`,
+      name: document.getElementById('miName').value.trim(),
+      price: document.getElementById('miPrice').value.trim(),
+      description: document.getElementById('miDesc').value.trim(),
+      available: true
+    };
+    const sub = document.getElementById('miSub').value.trim();
+    const style = document.getElementById('miStyle').value.trim();
+    if (section === 'tapList' || section === 'bottles') {
+      item.brewery = sub;
+      item.style = style;
+    } else if (section === 'cocktails') {
+      item.category = sub || 'Signature';
+      item.aromaProfile = style;
+    } else {
+      item.category = sub || 'Sfizi';
+    }
+    currentMenu[section].push(item);
+    await apiFetch('/api/admin/menu', { method: 'PUT', body: JSON.stringify(currentMenu) });
+    e.target.reset();
+    renderAdminMenu();
+  });
+}
+
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
