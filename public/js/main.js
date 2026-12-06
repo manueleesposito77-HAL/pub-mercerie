@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initBookingSystem();
   initQrModal();
   initGpsCopy();
+  initScrollAnimations();
 });
 
 // --- Mobile Navigation ---
@@ -301,6 +302,55 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+// --- Transizioni tra Sezioni & Barra Progresso ---
+function initScrollAnimations() {
+  const progressBar = document.getElementById('scrollProgress');
+  const reveals = document.querySelectorAll('.reveal');
+  const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+  const sections = Array.from(navLinks)
+    .map((a) => document.querySelector(a.getAttribute('href')))
+    .filter(Boolean);
+
+  if (reveals.length && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    reveals.forEach((el) => observer.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (progressBar) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+        progressBar.style.width = `${pct}%`;
+      }
+
+      const scrollPos = window.scrollY + 140;
+      sections.forEach((sec, idx) => {
+        const top = sec.offsetTop;
+        const bottom = top + sec.offsetHeight;
+        if (scrollPos >= top && scrollPos < bottom) {
+          navLinks.forEach((l) => l.classList.remove('active'));
+          navLinks[idx]?.classList.add('active');
+        }
+      });
+    },
+    { passive: true }
+  );
 }
 
 // --- Fallback Statico per GitHub Pages ---
