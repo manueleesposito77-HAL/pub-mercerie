@@ -366,16 +366,105 @@ function renderAdminMenu() {
     .join('');
 }
 
+const SECTION_FIELD_CONFIG = {
+  tapList: {
+    subLabel: 'Birrificio',
+    subPlaceholder: 'Es. Birrificio Rionale Roma',
+    showStyle: true,
+    styleLabel: 'Stile',
+    stylePlaceholder: 'Es. American IPA, Keller Pils',
+    showExtra1: true,
+    extra1Label: 'Gradazione (ABV%)',
+    extra1Placeholder: 'Es. 6.4%',
+    showExtra2: true,
+    extra2Label: 'Formato',
+    extra2Placeholder: 'Es. 0.4L / 0.2L',
+    descLabel: 'Note di degustazione',
+    descPlaceholder: 'Note aromatiche della birra'
+  },
+  bottles: {
+    subLabel: 'Birrificio',
+    subPlaceholder: 'Es. Fermento Artigiano',
+    showStyle: true,
+    styleLabel: 'Stile',
+    stylePlaceholder: 'Es. Belgian Saison, Imperial Stout',
+    showExtra1: true,
+    extra1Label: 'Gradazione (ABV%)',
+    extra1Placeholder: 'Es. 6.2%',
+    showExtra2: true,
+    extra2Label: 'Formato',
+    extra2Placeholder: 'Es. 33cl Bottiglia / Lattina',
+    descLabel: 'Note di degustazione',
+    descPlaceholder: 'Note aromatiche della birra'
+  },
+  cocktails: {
+    subLabel: 'Categoria',
+    subPlaceholder: 'Signature oppure Classici',
+    showStyle: true,
+    styleLabel: 'Profilo aromatico',
+    stylePlaceholder: 'Es. Fresco, agrumato, affumicato',
+    showExtra1: false,
+    showExtra2: false,
+    descLabel: 'Ingredienti principali',
+    descPlaceholder: 'Gin, Vermouth, Bitter, scorza d\'arancia...'
+  },
+  food: {
+    subLabel: 'Categoria',
+    subPlaceholder: 'Es. Taglieri, Burger, Fritti & Sfizi, Dolci',
+    showStyle: false,
+    showExtra1: false,
+    showExtra2: true,
+    extra2Label: 'Allergeni',
+    extra2Placeholder: 'Es. Glutine, Lattosio',
+    descLabel: 'Descrizione piatto',
+    descPlaceholder: 'Ingredienti e preparazione'
+  }
+};
+
+function applyMenuFormLabels(prefix, section) {
+  const cfg = SECTION_FIELD_CONFIG[section] || SECTION_FIELD_CONFIG.tapList;
+  document.getElementById(`${prefix}SubLabel`).textContent = cfg.subLabel;
+  document.getElementById(`${prefix}Sub`).placeholder = cfg.subPlaceholder;
+
+  const styleGroup = document.getElementById(`${prefix}StyleGroup`);
+  styleGroup.style.display = cfg.showStyle ? 'flex' : 'none';
+  if (cfg.showStyle) {
+    document.getElementById(`${prefix}StyleLabel`).textContent = cfg.styleLabel;
+    document.getElementById(`${prefix}Style`).placeholder = cfg.stylePlaceholder;
+  }
+
+  const ex1Group = document.getElementById(`${prefix}Extra1Group`);
+  ex1Group.style.display = cfg.showExtra1 ? 'flex' : 'none';
+  if (cfg.showExtra1) {
+    document.getElementById(`${prefix}Extra1Label`).textContent = cfg.extra1Label;
+    document.getElementById(`${prefix}Extra1`).placeholder = cfg.extra1Placeholder;
+  }
+
+  const ex2Group = document.getElementById(`${prefix}Extra2Group`);
+  ex2Group.style.display = cfg.showExtra2 ? 'flex' : 'none';
+  if (cfg.showExtra2) {
+    document.getElementById(`${prefix}Extra2Label`).textContent = cfg.extra2Label;
+    document.getElementById(`${prefix}Extra2`).placeholder = cfg.extra2Placeholder;
+  }
+
+  document.getElementById(`${prefix}DescLabel`).textContent = cfg.descLabel;
+  document.getElementById(`${prefix}Desc`).placeholder = cfg.descPlaceholder;
+}
+
 let pendingEditImage = null;
 
 window.openEditMenuItem = (section, idx) => {
   const item = currentMenu[section][idx];
+  applyMenuFormLabels('editMi', section);
+
   document.getElementById('editMiSection').value = section;
   document.getElementById('editMiIndex').value = String(idx);
   document.getElementById('editMiName').value = item.name || '';
   document.getElementById('editMiPrice').value = item.price || '';
   document.getElementById('editMiSub').value = item.brewery || item.category || '';
   document.getElementById('editMiStyle').value = item.style || item.aromaProfile || '';
+  document.getElementById('editMiExtra1').value = item.abv || '';
+  document.getElementById('editMiExtra2').value = item.format || item.allergens || '';
   document.getElementById('editMiDesc').value = item.description || item.ingredients || '';
   document.getElementById('editMiPhotoFile').value = '';
 
@@ -500,26 +589,39 @@ function bindAdminForms() {
     document.getElementById('capFeedback').innerHTML = '<div class="alert alert-success">Capienze salvate.</div>';
   });
 
+  const addSectionSel = document.getElementById('miSection');
+  applyMenuFormLabels('mi', addSectionSel.value);
+  addSectionSel.addEventListener('change', (e) => applyMenuFormLabels('mi', e.target.value));
+
   document.getElementById('addMenuItemForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const section = document.getElementById('miSection').value;
+    const section = addSectionSel.value;
     const item = {
       id: `${section}-${Date.now()}`,
       name: document.getElementById('miName').value.trim(),
       price: document.getElementById('miPrice').value.trim(),
-      description: document.getElementById('miDesc').value.trim(),
       available: true
     };
     const sub = document.getElementById('miSub').value.trim();
     const style = document.getElementById('miStyle').value.trim();
+    const ex1 = document.getElementById('miExtra1').value.trim();
+    const ex2 = document.getElementById('miExtra2').value.trim();
+    const desc = document.getElementById('miDesc').value.trim();
+
     if (section === 'tapList' || section === 'bottles') {
       item.brewery = sub;
       item.style = style;
+      if (ex1) item.abv = ex1;
+      if (ex2) item.format = ex2;
+      item.description = desc;
     } else if (section === 'cocktails') {
       item.category = sub || 'Signature';
       item.aromaProfile = style;
+      item.ingredients = desc;
     } else {
       item.category = sub || 'Sfizi';
+      if (ex2) item.allergens = ex2;
+      item.description = desc;
     }
     const photoFile = document.getElementById('miPhoto').files[0];
     if (photoFile) {
@@ -528,6 +630,8 @@ function bindAdminForms() {
     currentMenu[section].push(item);
     await apiFetch('/api/admin/menu', { method: 'PUT', body: JSON.stringify(currentMenu) });
     e.target.reset();
+    addSectionSel.value = section;
+    applyMenuFormLabels('mi', section);
     renderAdminMenu();
   });
 
@@ -562,11 +666,15 @@ function bindAdminForms() {
     item.price = document.getElementById('editMiPrice').value.trim();
     const sub = document.getElementById('editMiSub').value.trim();
     const style = document.getElementById('editMiStyle').value.trim();
+    const ex1 = document.getElementById('editMiExtra1').value.trim();
+    const ex2 = document.getElementById('editMiExtra2').value.trim();
     const desc = document.getElementById('editMiDesc').value.trim();
 
     if (section === 'tapList' || section === 'bottles') {
       item.brewery = sub;
       item.style = style;
+      if (ex1) item.abv = ex1; else delete item.abv;
+      if (ex2) item.format = ex2; else delete item.format;
       item.description = desc;
     } else if (section === 'cocktails') {
       item.category = sub || 'Signature';
@@ -574,6 +682,7 @@ function bindAdminForms() {
       item.ingredients = desc;
     } else {
       item.category = sub || 'Sfizi';
+      if (ex2) item.allergens = ex2; else delete item.allergens;
       item.description = desc;
     }
 

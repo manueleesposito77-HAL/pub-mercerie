@@ -294,20 +294,28 @@
               <input type="text" id="miName" class="form-control" placeholder="Es. Roma Pale Ale" required />
             </div>
             <div class="form-group">
-              <label for="miSub">Birrificio / Categoria / Profilo</label>
-              <input type="text" id="miSub" class="form-control" placeholder="Es. Birrificio Rionale oppure Signature" />
+              <label for="miSub" id="miSubLabel">Birrificio</label>
+              <input type="text" id="miSub" class="form-control" placeholder="Es. Birrificio Rionale Roma" />
             </div>
-            <div class="form-group">
-              <label for="miStyle">Stile / ABV / Formato</label>
-              <input type="text" id="miStyle" class="form-control" placeholder="Es. IPA · 6.2% · 0.4L" />
+            <div class="form-group" id="miStyleGroup">
+              <label for="miStyle" id="miStyleLabel">Stile</label>
+              <input type="text" id="miStyle" class="form-control" placeholder="Es. American IPA" />
+            </div>
+            <div class="form-group" id="miExtra1Group">
+              <label for="miExtra1" id="miExtra1Label">Gradazione (ABV%)</label>
+              <input type="text" id="miExtra1" class="form-control" placeholder="Es. 6.4%" />
+            </div>
+            <div class="form-group" id="miExtra2Group">
+              <label for="miExtra2" id="miExtra2Label">Formato</label>
+              <input type="text" id="miExtra2" class="form-control" placeholder="Es. 0.4L / 0.2L" />
             </div>
             <div class="form-group">
               <label for="miPrice">Prezzo *</label>
               <input type="text" id="miPrice" class="form-control" placeholder="Es. 6.50€" required />
             </div>
             <div class="form-group">
-              <label for="miDesc">Descrizione / Ingredienti</label>
-              <input type="text" id="miDesc" class="form-control" placeholder="Note degustazione o ingredienti" />
+              <label for="miDesc" id="miDescLabel">Note di degustazione</label>
+              <input type="text" id="miDesc" class="form-control" placeholder="Note aromatiche o descrizione" />
             </div>
             <div class="form-group" style="grid-column: 1 / -1;">
               <label for="miPhoto">Foto di anteprima (opzionale — ridimensionata automaticamente)</label>
@@ -358,16 +366,26 @@
         </div>
         <div class="form-grid form-grid-2">
           <div class="form-group">
-            <label for="editMiSub">Birrificio / Categoria</label>
+            <label for="editMiSub" id="editMiSubLabel">Birrificio</label>
             <input type="text" id="editMiSub" class="form-control" />
           </div>
-          <div class="form-group">
-            <label for="editMiStyle">Stile / Profilo / Formato</label>
+          <div class="form-group" id="editMiStyleGroup">
+            <label for="editMiStyle" id="editMiStyleLabel">Stile</label>
             <input type="text" id="editMiStyle" class="form-control" />
           </div>
         </div>
+        <div class="form-grid form-grid-2">
+          <div class="form-group" id="editMiExtra1Group">
+            <label for="editMiExtra1" id="editMiExtra1Label">Gradazione (ABV%)</label>
+            <input type="text" id="editMiExtra1" class="form-control" />
+          </div>
+          <div class="form-group" id="editMiExtra2Group">
+            <label for="editMiExtra2" id="editMiExtra2Label">Formato</label>
+            <input type="text" id="editMiExtra2" class="form-control" />
+          </div>
+        </div>
         <div class="form-group">
-          <label for="editMiDesc">Descrizione / Ingredienti</label>
+          <label for="editMiDesc" id="editMiDescLabel">Descrizione / Ingredienti</label>
           <textarea id="editMiDesc" rows="3" class="form-control"></textarea>
         </div>
         <div class="form-group">
