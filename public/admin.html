@@ -309,6 +309,10 @@
               <label for="miDesc">Descrizione / Ingredienti</label>
               <input type="text" id="miDesc" class="form-control" placeholder="Note degustazione o ingredienti" />
             </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label for="miPhoto">Foto di anteprima (opzionale — ridimensionata automaticamente)</label>
+              <input type="file" id="miPhoto" accept="image/*" class="form-control" />
+            </div>
             <div style="grid-column: 1 / -1;">
               <button type="submit" class="btn btn-primary btn-sm">Aggiungi e Salva Menu</button>
             </div>
@@ -334,6 +338,55 @@
       </div>
     </section>
   </main>
+
+  <!-- Modale Modifica Voce Menu -->
+  <div id="editMenuModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editMenuTitle">
+    <div class="modal-box" style="max-width: 520px; text-align: left;">
+      <h3 id="editMenuTitle" style="margin-bottom: 1rem; color: var(--accent-amber);">Modifica Voce Menu</h3>
+      <form id="editMenuItemForm" class="form-grid">
+        <input type="hidden" id="editMiSection" />
+        <input type="hidden" id="editMiIndex" />
+        <div class="form-grid form-grid-2">
+          <div class="form-group">
+            <label for="editMiName">Nome *</label>
+            <input type="text" id="editMiName" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="editMiPrice">Prezzo *</label>
+            <input type="text" id="editMiPrice" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-grid form-grid-2">
+          <div class="form-group">
+            <label for="editMiSub">Birrificio / Categoria</label>
+            <input type="text" id="editMiSub" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="editMiStyle">Stile / Profilo / Formato</label>
+            <input type="text" id="editMiStyle" class="form-control" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editMiDesc">Descrizione / Ingredienti</label>
+          <textarea id="editMiDesc" rows="3" class="form-control"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Foto di Anteprima (dimensione fissa 88×88px sul sito)</label>
+          <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+            <div id="editMiPhotoPreview" class="menu-card-thumb" style="display: grid; place-items: center; color: var(--text-muted); font-size: 0.72rem;">Nessuna</div>
+            <div style="flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 0.5rem;">
+              <input type="file" id="editMiPhotoFile" accept="image/*" class="form-control" />
+              <button type="button" id="editMiRemovePhotoBtn" class="btn btn-bordeaux btn-sm" style="align-self: flex-start;">Rimuovi Foto</button>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.5rem;">
+          <button type="button" id="closeEditMenuBtn" class="btn btn-outline btn-sm">Annulla</button>
+          <button type="submit" class="btn btn-primary btn-sm">Salva Modifiche</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script src="js/admin.js"></script>
 </body>

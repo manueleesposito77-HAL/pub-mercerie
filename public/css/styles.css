@@ -574,6 +574,44 @@ h1, h2, h3, h4, .font-display {
   font-weight: 700;
 }
 
+.menu-card-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.menu-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.menu-card-thumb {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-secondary);
+}
+
+.menu-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 420px) {
+  .menu-card-thumb {
+    width: 72px;
+    height: 72px;
+  }
+}
+
 .menu-card-price {
   font-weight: 700;
   color: var(--accent-amber);

@@ -84,20 +84,28 @@ function renderMenuCategory(category, container) {
 
       const subInfo = item.brewery || item.aromaProfile || '';
       const desc = item.description || item.ingredients || '';
+      const thumb = item.image
+        ? `<div class="menu-card-thumb"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async" /></div>`
+        : '';
 
       return `
         <article class="menu-card">
-          <div>
-            <div class="menu-card-head">
-              <h3 class="menu-card-title">${escapeHtml(item.name)}</h3>
-              <span class="menu-card-price">${escapeHtml(item.price)}</span>
-            </div>
-            <div class="menu-card-meta" style="margin-top: 0.45rem;">
-              ${badges.join('')}
+          <div class="menu-card-row">
+            ${thumb}
+            <div class="menu-card-body">
+              <div>
+                <div class="menu-card-head">
+                  <h3 class="menu-card-title">${escapeHtml(item.name)}</h3>
+                  <span class="menu-card-price">${escapeHtml(item.price)}</span>
+                </div>
+                <div class="menu-card-meta" style="margin-top: 0.45rem;">
+                  ${badges.join('')}
+                </div>
+              </div>
+              ${subInfo ? `<p style="font-size: 0.82rem; color: var(--accent-amber); font-weight: 500;">${escapeHtml(subInfo)}</p>` : ''}
+              ${desc ? `<p class="menu-card-desc">${escapeHtml(desc)}</p>` : ''}
             </div>
           </div>
-          ${subInfo ? `<p style="font-size: 0.82rem; color: var(--accent-amber); font-weight: 500;">${escapeHtml(subInfo)}</p>` : ''}
-          ${desc ? `<p class="menu-card-desc">${escapeHtml(desc)}</p>` : ''}
         </article>
       `;
     })

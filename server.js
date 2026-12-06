@@ -14,7 +14,7 @@ const MENU_FILE = path.join(DATA_DIR, 'menu.json');
 const BOOKINGS_FILE = path.join(DATA_DIR, 'bookings.json');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 
-app.use(express.json());
+app.use(express.json({ limit: '5mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // --- Helpers Persistenza JSON ---

@@ -343,11 +343,15 @@ function renderAdminMenu() {
               .map(
                 (item, idx) => `
               <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:6px;">
-                <div>
-                  <strong>${esc(item.name)}</strong> — <span style="color: var(--accent-amber);">${esc(item.price)}</span>
-                  <div style="font-size:0.8rem; color: var(--text-secondary);">${esc(item.style || item.category || '')} ${esc(item.brewery || item.aromaProfile || '')}</div>
+                <div style="display:flex; align-items:center; gap:0.75rem; min-width: 200px; flex: 1;">
+                  ${item.image ? `<img src="${esc(item.image)}" alt="" style="width:48px; height:48px; object-fit:cover; border-radius:4px; flex-shrink:0; border:1px solid var(--border-subtle);" />` : ''}
+                  <div>
+                    <strong>${esc(item.name)}</strong> — <span style="color: var(--accent-amber);">${esc(item.price)}</span>
+                    <div style="font-size:0.8rem; color: var(--text-secondary);">${esc(item.style || item.category || '')} ${esc(item.brewery || item.aromaProfile || '')}</div>
+                  </div>
                 </div>
-                <div style="display:flex; gap:0.45rem;">
+                <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                  <button class="btn btn-primary btn-sm" onclick="openEditMenuItem('${key}', ${idx})">Modifica</button>
                   <button class="btn btn-outline btn-sm" onclick="toggleMenuItem('${key}', ${idx})">${item.available !== false ? 'Segna Esaurito' : 'Riattiva'}</button>
                   <button class="btn btn-bordeaux btn-sm" onclick="deleteMenuItem('${key}', ${idx})">Elimina</button>
                 </div>
@@ -360,6 +364,36 @@ function renderAdminMenu() {
       `;
     })
     .join('');
+}
+
+let pendingEditImage = null;
+
+window.openEditMenuItem = (section, idx) => {
+  const item = currentMenu[section][idx];
+  document.getElementById('editMiSection').value = section;
+  document.getElementById('editMiIndex').value = String(idx);
+  document.getElementById('editMiName').value = item.name || '';
+  document.getElementById('editMiPrice').value = item.price || '';
+  document.getElementById('editMiSub').value = item.brewery || item.category || '';
+  document.getElementById('editMiStyle').value = item.style || item.aromaProfile || '';
+  document.getElementById('editMiDesc').value = item.description || item.ingredients || '';
+  document.getElementById('editMiPhotoFile').value = '';
+
+  pendingEditImage = item.image || null;
+  renderEditPhotoPreview();
+  document.getElementById('editMenuModal').classList.add('open');
+};
+
+function renderEditPhotoPreview() {
+  const box = document.getElementById('editMiPhotoPreview');
+  const removeBtn = document.getElementById('editMiRemovePhotoBtn');
+  if (pendingEditImage) {
+    box.innerHTML = `<img src="${esc(pendingEditImage)}" alt="Anteprima" />`;
+    removeBtn.style.display = 'inline-flex';
+  } else {
+    box.innerHTML = 'Nessuna';
+    removeBtn.style.display = 'none';
+  }
 }
 
 window.toggleMenuItem = async (section, idx) => {
@@ -487,10 +521,102 @@ function bindAdminForms() {
     } else {
       item.category = sub || 'Sfizi';
     }
+    const photoFile = document.getElementById('miPhoto').files[0];
+    if (photoFile) {
+      item.image = await resizeImageFileToDataUrl(photoFile);
+    }
     currentMenu[section].push(item);
     await apiFetch('/api/admin/menu', { method: 'PUT', body: JSON.stringify(currentMenu) });
     e.target.reset();
     renderAdminMenu();
+  });
+
+  // Modale Modifica Voce Menu
+  const editModal = document.getElementById('editMenuModal');
+  document.getElementById('closeEditMenuBtn').addEventListener('click', () => editModal.classList.remove('open'));
+  editModal.addEventListener('click', (e) => {
+    if (e.target === editModal) editModal.classList.remove('open');
+  });
+
+  document.getElementById('editMiPhotoFile').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    pendingEditImage = await resizeImageFileToDataUrl(file);
+    renderEditPhotoPreview();
+  });
+
+  document.getElementById('editMiRemovePhotoBtn').addEventListener('click', () => {
+    pendingEditImage = null;
+    document.getElementById('editMiPhotoFile').value = '';
+    renderEditPhotoPreview();
+  });
+
+  document.getElementById('editMenuItemForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const section = document.getElementById('editMiSection').value;
+    const idx = Number(document.getElementById('editMiIndex').value);
+    const item = currentMenu[section][idx];
+    if (!item) return;
+
+    item.name = document.getElementById('editMiName').value.trim();
+    item.price = document.getElementById('editMiPrice').value.trim();
+    const sub = document.getElementById('editMiSub').value.trim();
+    const style = document.getElementById('editMiStyle').value.trim();
+    const desc = document.getElementById('editMiDesc').value.trim();
+
+    if (section === 'tapList' || section === 'bottles') {
+      item.brewery = sub;
+      item.style = style;
+      item.description = desc;
+    } else if (section === 'cocktails') {
+      item.category = sub || 'Signature';
+      item.aromaProfile = style;
+      item.ingredients = desc;
+    } else {
+      item.category = sub || 'Sfizi';
+      item.description = desc;
+    }
+
+    if (pendingEditImage) {
+      item.image = pendingEditImage;
+    } else {
+      delete item.image;
+    }
+
+    await apiFetch('/api/admin/menu', { method: 'PUT', body: JSON.stringify(currentMenu) });
+    editModal.classList.remove('open');
+    renderAdminMenu();
+  });
+}
+
+function resizeImageFileToDataUrl(file, maxSize = 420, quality = 0.8) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxSize || height > maxSize) {
+          if (width >= height) {
+            height = Math.round((height * maxSize) / width);
+            width = maxSize;
+          } else {
+            width = Math.round((width * maxSize) / height);
+            height = maxSize;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = reject;
+      img.src = reader.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
   });
 }
 

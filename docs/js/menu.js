@@ -102,19 +102,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     const sub = item.brewery || item.aromaProfile || '';
     const desc = item.description || item.ingredients || '';
     const allergens = item.allergens ? `<p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.3rem;">Allergeni: ${esc(item.allergens)}</p>` : '';
+    const thumb = item.image
+      ? `<div class="menu-card-thumb"><img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy" decoding="async" /></div>`
+      : '';
 
     return `
       <article class="menu-card">
-        <div>
-          <div class="menu-card-head">
-            <h3 class="menu-card-title">${esc(item.name)}</h3>
-            <span class="menu-card-price">${esc(item.price)}</span>
+        <div class="menu-card-row">
+          ${thumb}
+          <div class="menu-card-body">
+            <div>
+              <div class="menu-card-head">
+                <h3 class="menu-card-title">${esc(item.name)}</h3>
+                <span class="menu-card-price">${esc(item.price)}</span>
+              </div>
+              <div class="menu-card-meta" style="margin-top: 0.45rem;">${badges.join('')}</div>
+            </div>
+            ${sub ? `<p style="font-size: 0.82rem; color: var(--accent-amber); font-weight: 500;">${esc(sub)}</p>` : ''}
+            ${desc ? `<p class="menu-card-desc">${esc(desc)}</p>` : ''}
+            ${allergens}
           </div>
-          <div class="menu-card-meta" style="margin-top: 0.45rem;">${badges.join('')}</div>
         </div>
-        ${sub ? `<p style="font-size: 0.82rem; color: var(--accent-amber); font-weight: 500;">${esc(sub)}</p>` : ''}
-        ${desc ? `<p class="menu-card-desc">${esc(desc)}</p>` : ''}
-        ${allergens}
       </article>
     `;
   }
