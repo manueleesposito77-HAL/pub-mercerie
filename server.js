@@ -237,11 +237,13 @@ app.get('/api/qrcode', async (req, res) => {
     const svg = await QRCode.toString(targetUrl, {
       type: 'svg',
       margin: 2,
+      errorCorrectionLevel: 'H',
       color: { dark: '#121212', light: '#F4EFE6' }
     });
     const dataUrl = await QRCode.toDataURL(targetUrl, {
       width: 512,
       margin: 2,
+      errorCorrectionLevel: 'H',
       color: { dark: '#121212', light: '#F4EFE6' }
     });
     res.json({ url: targetUrl, svg, dataUrl });

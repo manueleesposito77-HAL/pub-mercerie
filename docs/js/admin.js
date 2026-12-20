@@ -499,26 +499,71 @@ window.deleteMenuItem = async (section, idx) => {
 };
 
 async function loadAdminQr() {
+  const menuUrl = new URL('menu.html', window.location.href).href;
+  document.getElementById('qrTargetUrl').textContent = menuUrl;
+  const box = document.getElementById('adminQrBox');
+  const dlLink = document.getElementById('adminQrDownload');
+
+  let qrSrc = '';
   try {
     const res = await fetch('/api/qrcode');
     if (!res.ok) throw new Error('fallback');
     const data = await res.json();
     document.getElementById('qrTargetUrl').textContent = data.url;
-    const box = document.getElementById('adminQrBox');
-    box.innerHTML = data.svg;
-    const svg = box.querySelector('svg');
-    if (svg) {
-      svg.style.width = '240px';
-      svg.style.height = '240px';
-    }
-    document.getElementById('adminQrDownload').href = data.dataUrl;
+    qrSrc = data.dataUrl;
   } catch {
-    const menuUrl = new URL('menu.html', window.location.href).href;
-    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&color=121212&bgcolor=F4EFE6&data=${encodeURIComponent(menuUrl)}`;
-    document.getElementById('qrTargetUrl').textContent = menuUrl;
-    document.getElementById('adminQrBox').innerHTML = `<img src="${qrImgUrl}" alt="QR Menu Pub Mercerie" width="240" height="240" style="display:block;" />`;
-    document.getElementById('adminQrDownload').href = qrImgUrl;
-    document.getElementById('adminQrDownload').target = '_blank';
+    qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=512x512&ecc=H&margin=10&color=121212&bgcolor=F4EFE6&data=${encodeURIComponent(menuUrl)}`;
+  }
+
+  const loadImg = (src) =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      if (src.startsWith('http')) img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+
+  try {
+    const [qrImg, logoImg] = await Promise.all([loadImg(qrSrc), loadImg('images/logo-mercerie.png')]);
+    const canvas = document.createElement('canvas');
+    const size = 512;
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+
+    ctx.drawImage(qrImg, 0, 0, size, size);
+
+    const badgeW = Math.round(size * 0.28);
+    const badgeH = Math.round(badgeW * (logoImg.height / logoImg.width));
+    const pad = 8;
+    const bx = Math.round((size - badgeW - pad * 2) / 2);
+    const by = Math.round((size - badgeH - pad * 2) / 2);
+    const bw = badgeW + pad * 2;
+    const bh = badgeH + pad * 2;
+
+    ctx.fillStyle = '#F4EFE6';
+    ctx.strokeStyle = '#D99B26';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.drawImage(logoImg, bx + pad, by + pad, badgeW, badgeH);
+
+    canvas.style.width = '240px';
+    canvas.style.height = '240px';
+    canvas.style.display = 'block';
+    box.innerHTML = '';
+    box.appendChild(canvas);
+
+    dlLink.href = canvas.toDataURL('image/png');
+    dlLink.removeAttribute('target');
+  } catch {
+    box.innerHTML = `<img src="${qrSrc}" alt="QR Menu Pub Mercerie" width="240" height="240" style="display:block;" />`;
+    dlLink.href = qrSrc;
+    dlLink.target = '_blank';
   }
 }
 
