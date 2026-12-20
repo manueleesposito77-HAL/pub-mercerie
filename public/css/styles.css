@@ -361,9 +361,9 @@ h1, h2, h3, h4, .font-display {
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(18, 18, 18, 0.92) 0%,
-    rgba(18, 18, 18, 0.72) 52%,
-    rgba(18, 18, 18, 0.38) 100%
+    rgba(18, 18, 18, 0.76) 0%,
+    rgba(18, 18, 18, 0.48) 52%,
+    rgba(18, 18, 18, 0.16) 100%
   );
   z-index: -1;
 }
@@ -373,8 +373,8 @@ h1, h2, h3, h4, .font-display {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 20% 80%, rgba(110, 38, 38, 0.28), transparent 55%),
-    linear-gradient(125deg, rgba(217, 155, 38, 0.10) 0%, transparent 50%, rgba(18, 18, 18, 0.45) 100%);
+    radial-gradient(circle at 20% 80%, rgba(110, 38, 38, 0.22), transparent 55%),
+    linear-gradient(125deg, rgba(217, 155, 38, 0.12) 0%, transparent 50%, rgba(18, 18, 18, 0.20) 100%);
   mix-blend-mode: soft-light;
   z-index: -1;
 }
