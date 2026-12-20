@@ -217,6 +217,34 @@ h1, h2, h3, h4, .font-display {
   background: rgba(217, 155, 38, 0.08);
 }
 
+.brand-logo-img {
+  height: 46px;
+  width: auto;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--accent-amber);
+  background-color: #F4EFE6;
+  padding: 2px 4px;
+  object-fit: contain;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.hero-logo-emblem {
+  display: inline-block;
+  width: 142px;
+  margin-bottom: 1.1rem;
+  padding: 6px 8px;
+  background-color: #F4EFE6;
+  border: 2px solid var(--accent-amber);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+
+.hero-logo-emblem img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;
