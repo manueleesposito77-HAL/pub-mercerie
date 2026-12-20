@@ -963,6 +963,10 @@ table.data-table th:not(.no-sort):hover {
   border: 1px solid var(--border-subtle);
   aspect-ratio: 4 / 3;
   background-color: var(--bg-secondary);
+  padding: 0;
+  cursor: pointer;
+  display: block;
+  width: 100%;
 }
 
 .gallery-item img {
@@ -975,6 +979,57 @@ table.data-table th:not(.no-sort):hover {
 
 .gallery-item:hover img {
   transform: scale(1.06);
+}
+
+/* Lightbox Galleria */
+.lightbox-box {
+  position: relative;
+  max-width: 900px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lightbox-box img {
+  max-height: 78vh;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  object-fit: contain;
+}
+
+.lightbox-caption {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.lightbox-close,
+.lightbox-nav {
+  position: absolute;
+  background: rgba(18, 18, 18, 0.82);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 1.25rem;
+  transition: background-color var(--transition);
+}
+
+.lightbox-close { top: -14px; right: -6px; }
+.lightbox-prev { left: 8px; top: 45%; }
+.lightbox-next { right: 8px; top: 45%; }
+.lightbox-close:hover,
+.lightbox-nav:hover {
+  background: var(--accent-amber);
+  color: #121212;
 }
 
 /* --- Transizioni tra Sezioni & Scroll Reveal --- */

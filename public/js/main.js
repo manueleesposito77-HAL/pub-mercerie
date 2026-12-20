@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initQrModal();
   initGpsCopy();
   initScrollAnimations();
+  initGalleryLightbox();
 });
 
 // --- Mobile Navigation ---
@@ -359,6 +360,35 @@ function initScrollAnimations() {
     },
     { passive: true }
   );
+}
+
+// --- Lightbox Galleria ---
+function initGalleryLightbox() {
+  const items = Array.from(document.querySelectorAll('#galleryStrip .gallery-item'));
+  const modal = document.getElementById('galleryLightbox');
+  const lbImg = document.getElementById('lbImage');
+  const lbCap = document.getElementById('lbCaption');
+  if (!items.length || !modal) return;
+
+  let currentIndex = 0;
+
+  function show(idx) {
+    currentIndex = (idx + items.length) % items.length;
+    const btn = items[currentIndex];
+    const imgEl = btn.querySelector('img');
+    lbImg.src = btn.dataset.full || imgEl.src;
+    lbImg.alt = imgEl.alt || '';
+    lbCap.textContent = imgEl.alt || '';
+    modal.classList.add('open');
+  }
+
+  items.forEach((btn, idx) => btn.addEventListener('click', () => show(idx)));
+  document.getElementById('lbCloseBtn').addEventListener('click', () => modal.classList.remove('open'));
+  document.getElementById('lbPrevBtn').addEventListener('click', () => show(currentIndex - 1));
+  document.getElementById('lbNextBtn').addEventListener('click', () => show(currentIndex + 1));
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.remove('open');
+  });
 }
 
 // --- Fallback Statico per GitHub Pages ---
