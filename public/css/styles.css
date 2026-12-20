@@ -381,6 +381,9 @@ h1, h2, h3, h4, .font-display {
 
 .hero-content {
   max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .hero-badge {
