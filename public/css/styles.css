@@ -65,6 +65,15 @@ body.has-fixed-bg::before {
   pointer-events: none;
 }
 
+body.has-bg-tint::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(18, 18, 18, 0.72);
+  pointer-events: none;
+}
+
 img {
   max-width: 100%;
   display: block;
