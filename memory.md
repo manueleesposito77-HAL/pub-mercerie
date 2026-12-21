@@ -5,7 +5,11 @@
 
 ## Stato Attuale del Progetto
 - **Stato**: Bozza in DEV pubblicata su GitHub Pages, in attesa dei dati definitivi dal titolare.
-- **Ultimo aggiornamento**: 2026-12-20
+- **Ultimo aggiornamento**: 2026-12-21
+- **Nome Locale**: **Mercerie — Bistrot Sempione** (Via Maiella 9, Roma — Montesacro / Piazza Sempione)
+- **Contatti ufficiali (da Brief)**: `+39 333 744 2526`, `mercerie_sempione@outlook.it`
+- **Orari reali (da Brief)**: Aperti tutti i giorni dalle 16:00 (Lun–Gio e Dom `16:00–24:00`, Ven–Sab `16:00–02:00`).
+- **Ancora da definire (non pubblicato)**: Nomi dei cocktail signature (in attesa conferma di Simone).
 - **Repository GitHub**: `https://github.com/manueleesposito77-HAL/pub-mercerie` (branch `main`)
 - **Sito Live (GitHub Pages)**: `https://manueleesposito77-hal.github.io/pub-mercerie/`
   - Menu QR: `https://manueleesposito77-hal.github.io/pub-mercerie/menu.html`
@@ -13,9 +17,9 @@
 
 ## Architettura e Stack Tecnologico
 - **Backend (Locale / Produzione Node.js)**: `server.js` (Express, porta `3000`, `npm start`) con persistenza JSON atomica in `data/`:
-  - `data/menu.json`: Tap List, Bottiglie/Lattine, Signature & Classici, Food & Sfizi (include Guacamole Espresso & Nachos).
+  - `data/menu.json`: Prezzario ufficiale da Brief: 4 Birre alla Spina (Heineken, Bulldog, Lagunitas IPA, Moretti La Rossa), Cocktail base tutti a €5 (Spritz, Grandi Classici, Personalizzati alla frutta), Vini alla mescita/bottiglia/La Vetrina (14 voci), Bottigliera (Gin, Vodka, Whisky, Tequila & Mezcal), Food (Taglieri €5/persona, Pinse €6–€9, Patatine €3, Mix verdure fritte €3).
   - `data/bookings.json`: Prenotazioni web e telefoniche (`PM-XXXXXX`).
-  - `data/settings.json`: Capienze provvisorie (`Interno: 24`, `Bancone: 8`, `Dehors: 12`), slot ogni 30 min (`18:00–00:30`), permanenza `3` slot (1h30), orari `Mar-Dom 18:00 - 02:00 (Lunedì chiuso)`.
+  - `data/settings.json`: Capienze provvisorie (`Interno: 24`, `Bancone: 8`, `Dehors: 12`), slot ogni 30 min (`16:00–00:30`, con chiusura prenotazioni 24:00 Lun–Gio/Dom e 02:00 Ven–Sab), permanenza `3` slot (1h30).
 - **Hosting Statico GitHub Pages (`/docs`)**:
   - Cartella `docs/` sincronizzata con `public/` (con `.nojekyll` e percorsi relativi).
   - Fallback automatico lato client (`main.js`, `menu.js`, `admin.js`) su `data/menu.json`, `data/settings.json` e `localStorage` quando `/api/*` non è disponibile.
