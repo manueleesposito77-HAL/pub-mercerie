@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initGpsCopy();
   initScrollAnimations();
   initGalleryLightbox();
+  initEnvironmentCarousel();
 });
 
 // --- Mobile Navigation ---
@@ -413,7 +414,7 @@ function initScrollAnimations() {
 
 // --- Lightbox Galleria ---
 function initGalleryLightbox() {
-  const items = Array.from(document.querySelectorAll('#galleryStrip .gallery-item, .concept-image-wrap[data-full]'));
+  const items = Array.from(document.querySelectorAll('#galleryStrip .gallery-item, .concept-image-wrap[data-full], .carousel-slide[data-full]'));
   const modal = document.getElementById('galleryLightbox');
   const lbImg = document.getElementById('lbImage');
   const lbCap = document.getElementById('lbCaption');
@@ -438,6 +439,78 @@ function initGalleryLightbox() {
   modal.addEventListener('click', (e) => {
     if (e.target === modal) modal.classList.remove('open');
   });
+}
+
+// --- Carosello Ambienti ---
+function initEnvironmentCarousel() {
+  const carousel = document.getElementById('envCarousel');
+  const track = document.getElementById('carouselTrack');
+  const dotsBox = document.getElementById('carouselDots');
+  const prevBtn = document.getElementById('carouselPrev');
+  const nextBtn = document.getElementById('carouselNext');
+  if (!carousel || !track) return;
+
+  const slides = Array.from(track.querySelectorAll('.carousel-slide'));
+  if (!slides.length) return;
+
+  let index = 0;
+  let timer = null;
+  let touchStartX = 0;
+
+  dotsBox.innerHTML = slides
+    .map((_, i) => `<button type="button" class="carousel-dot${i === 0 ? ' active' : ''}" aria-label="Vai alla slide ${i + 1}"></button>`)
+    .join('');
+  const dots = Array.from(dotsBox.querySelectorAll('.carousel-dot'));
+
+  function goTo(i) {
+    index = (i + slides.length) % slides.length;
+    track.style.transform = `translateX(-${index * 100}%)`;
+    dots.forEach((d, idx) => d.classList.toggle('active', idx === index));
+  }
+
+  function startAuto() {
+    stopAuto();
+    timer = setInterval(() => goTo(index + 1), 5000);
+  }
+
+  function stopAuto() {
+    if (timer) clearInterval(timer);
+    timer = null;
+  }
+
+  prevBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    goTo(index - 1);
+    startAuto();
+  });
+  nextBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    goTo(index + 1);
+    startAuto();
+  });
+  dots.forEach((d, idx) =>
+    d.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goTo(idx);
+      startAuto();
+    })
+  );
+
+  carousel.addEventListener('mouseenter', stopAuto);
+  carousel.addEventListener('mouseleave', startAuto);
+  carousel.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+    stopAuto();
+  }, { passive: true });
+  carousel.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(diff) > 40) {
+      goTo(diff < 0 ? index + 1 : index - 1);
+    }
+    startAuto();
+  }, { passive: true });
+
+  startAuto();
 }
 
 // --- Fallback Statico per GitHub Pages ---

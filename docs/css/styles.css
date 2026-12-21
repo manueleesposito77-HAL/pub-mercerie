@@ -1081,6 +1081,124 @@ table.data-table th:not(.no-sort):hover {
   color: #121212;
 }
 
+/* --- Carosello Ambienti --- */
+.env-carousel {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+  background-color: var(--bg-primary);
+}
+
+.carousel-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 300px;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .carousel-slide { height: 400px; }
+}
+
+@media (min-width: 960px) {
+  .carousel-slide { height: 480px; }
+}
+
+.carousel-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.carousel-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 2.5rem 1.5rem 2.75rem;
+  background: linear-gradient(180deg, transparent 0%, rgba(18, 18, 18, 0.88) 70%, rgba(18, 18, 18, 0.96) 100%);
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.carousel-caption h3 {
+  font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+  margin-bottom: 0.25rem;
+}
+
+.carousel-caption p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  max-width: 640px;
+}
+
+.carousel-btn {
+  position: absolute;
+  top: 45%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(18, 18, 18, 0.78);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 5;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.carousel-btn:hover {
+  background: var(--accent-amber);
+  color: #121212;
+}
+
+.carousel-prev { left: 1rem; }
+.carousel-next { right: 1rem; }
+
+.carousel-dots {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 0.5rem;
+  z-index: 5;
+}
+
+.carousel-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-amber);
+  background: rgba(18, 18, 18, 0.6);
+  cursor: pointer;
+  padding: 0;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.carousel-dot.active {
+  width: 26px;
+  background: var(--accent-amber);
+}
+
 /* --- Transizioni tra Sezioni & Scroll Reveal --- */
 .scroll-progress {
   position: fixed;

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/png" href="images/logo-icon.png" />
-  <link rel="stylesheet" href="css/styles.css?v=20261221c" />
+  <link rel="stylesheet" href="css/styles.css?v=20261221d" />
   <link rel="preload" as="image" href="images/hero-bg.jpg" fetchpriority="high" />
   <script type="application/ld+json">
   {
@@ -183,8 +183,73 @@
       </div>
     </section>
 
+    <!-- I Nostri Ambienti (Carosello) -->
+    <section id="ambienti" class="section section-alt">
+      <div class="container reveal">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.75rem;">
+          <div>
+            <span class="section-eyebrow">Gli Spazi del Locale</span>
+            <h2 class="section-title">I Nostri Ambienti</h2>
+            <p class="section-lead">Scorri le sale e gli spazi di Mercerie — Bistrot Sempione. Clicca su qualsiasi foto per vederla a schermo intero.</p>
+          </div>
+          <a href="#prenota" class="btn btn-primary btn-sm">Prenota un Tavolo</a>
+        </div>
+
+        <div class="env-carousel" id="envCarousel" aria-roledescription="carousel" aria-label="Carosello degli ambienti del locale">
+          <div class="carousel-viewport">
+            <div class="carousel-track" id="carouselTrack">
+              <div class="carousel-slide" data-full="images/gallery-main.jpg" role="button" tabindex="0">
+                <img src="images/gallery-main.jpg" alt="Sala Bancone: bottigliera illuminata, verde sospeso e storica Singer" loading="lazy" decoding="async" />
+                <div class="carousel-caption">
+                  <span class="badge" style="margin-bottom: 0.4rem;">Sala Bancone</span>
+                  <h3>Il Bancone, la Bottigliera &amp; la Singer</h3>
+                  <p>Legno scuro, pareti verde petrolio, 4 spine e la nostra macchina da cucire d'epoca.</p>
+                </div>
+              </div>
+              <div class="carousel-slide" data-full="images/sala-tv.jpg" role="button" tabindex="0">
+                <img src="images/sala-tv.jpg" alt="Sala TV per le partite con parete in pietra e arco in mattoni" loading="lazy" decoding="async" />
+                <div class="carousel-caption">
+                  <span class="badge" style="margin-bottom: 0.4rem;">Sala TV</span>
+                  <h3>La Sala TV per le Partite</h3>
+                  <p>Grande schermo su parete in pietra, arco in mattoni a vista, divanetti e poster vintage.</p>
+                </div>
+              </div>
+              <div class="carousel-slide" data-full="images/gallery-8-full.jpg" role="button" tabindex="0">
+                <img src="images/gallery-8.jpg" alt="Saletta Lounge con luci serali viola, divano e TV" loading="lazy" decoding="async" />
+                <div class="carousel-caption">
+                  <span class="badge" style="margin-bottom: 0.4rem;">Saletta Lounge</span>
+                  <h3>Saletta Lounge &amp; Luci Serali</h3>
+                  <p>Ambiente raccolto con luci viola/blu, ampio divano, TV dedicata e poster musicali.</p>
+                </div>
+              </div>
+              <div class="carousel-slide" data-full="images/gallery-9.jpg" role="button" tabindex="0">
+                <img src="images/gallery-9.jpg" alt="Sala luci blu e tavolini a lume di candela" loading="lazy" decoding="async" />
+                <div class="carousel-caption">
+                  <span class="badge" style="margin-bottom: 0.4rem;">Atmosfera Serale</span>
+                  <h3>Tavoli a Lume di Candela &amp; Luci Blu</h3>
+                  <p>Spazio accogliente tra mattoni a vista e luci d'atmosfera per serate e aperitivi.</p>
+                </div>
+              </div>
+              <div class="carousel-slide" data-full="images/hero-bg.jpg" role="button" tabindex="0">
+                <img src="images/hero-bg.jpg" alt="Vista panoramica interna di Mercerie Bistrot Sempione" loading="lazy" decoding="async" />
+                <div class="carousel-caption">
+                  <span class="badge" style="margin-bottom: 0.4rem;">Panoramica</span>
+                  <h3>Mercerie — Bistrot Sempione</h3>
+                  <p>Soffitto con verde sospeso, lampadine Edison, bancone e tavoli in Via Maiella 9.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="carousel-btn carousel-prev" id="carouselPrev" aria-label="Ambiente precedente">‹</button>
+          <button type="button" class="carousel-btn carousel-next" id="carouselNext" aria-label="Ambiente successivo">›</button>
+          <div class="carousel-dots" id="carouselDots" aria-label="Indicatori slide"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Anteprima Menu Digitale -->
-    <section id="menu-preview" class="section section-alt">
+    <section id="menu-preview" class="section">
       <div class="container reveal">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem;">
           <div>
@@ -213,7 +278,7 @@
     </section>
 
     <!-- Sistema di Prenotazione Tavoli Integrato -->
-    <section id="prenota" class="section">
+    <section id="prenota" class="section section-alt">
       <div class="container">
         <div class="booking-wrapper reveal">
           <div>
@@ -316,7 +381,7 @@
     </section>
 
     <!-- Dove Siamo & Contatti Rapidi -->
-    <section id="dove-siamo" class="section section-alt">
+    <section id="dove-siamo" class="section">
       <div class="container reveal">
         <span class="section-eyebrow">Contatti &amp; Mappa</span>
         <h2 class="section-title">Passa a trovarci a Piazza Sempione</h2>
