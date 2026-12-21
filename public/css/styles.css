@@ -483,6 +483,12 @@ body.has-fixed-bg .section:not(.section-alt) {
   }
 }
 
+.concept-dual-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
 .concept-image-wrap {
   position: relative;
   border-radius: var(--radius-lg);
