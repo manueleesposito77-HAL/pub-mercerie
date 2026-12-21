@@ -276,9 +276,9 @@ function makeTableSortable(selector) {
 async function loadSettings() {
   const settings = await apiFetch('/api/admin/settings');
   const caps = settings.zoneCapacities || {};
-  document.getElementById('capInterno').value = caps.Interno ?? 24;
-  document.getElementById('capBancone').value = caps.Bancone ?? 8;
-  document.getElementById('capDehors').value = caps.Dehors ?? 12;
+  document.getElementById('capInterno').value = caps['Sala Ingresso'] ?? 20;
+  document.getElementById('capBancone').value = caps['Sala Interna'] ?? 20;
+  document.getElementById('capDehors').value = caps['Sala Primo Piano'] ?? 16;
 
   const list = document.getElementById('activeBlocksList');
   const dates = (settings.blockedDates || []).map((d) => ({ type: 'date', ...d }));
@@ -677,9 +677,9 @@ function bindAdminForms() {
       method: 'PUT',
       body: JSON.stringify({
         zoneCapacities: {
-          Interno: Number(document.getElementById('capInterno').value),
-          Bancone: Number(document.getElementById('capBancone').value),
-          Dehors: Number(document.getElementById('capDehors').value)
+          'Sala Ingresso': Number(document.getElementById('capInterno').value),
+          'Sala Interna': Number(document.getElementById('capBancone').value),
+          'Sala Primo Piano': Number(document.getElementById('capDehors').value)
         }
       })
     });

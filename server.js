@@ -79,7 +79,7 @@ function computeDateAvailability(date, guests = 2, requestedZone = 'Indifferente
   const bookings = readJSON(BOOKINGS_FILE, []);
   const slots = settings.slots || [];
   const occupancyCount = settings.occupancySlotsCount || 3;
-  const zoneCapacities = settings.zoneCapacities || { Interno: 24, Bancone: 8, Dehors: 12 };
+  const zoneCapacities = settings.zoneCapacities || { 'Sala Ingresso': 20, 'Sala Interna': 20, 'Sala Primo Piano': 16 };
   const totalCapacity = Object.values(zoneCapacities).reduce((a, b) => a + b, 0);
 
   const dayOfWeek = new Date(`${date}T12:00:00`).getDay();
@@ -97,7 +97,7 @@ function computeDateAvailability(date, guests = 2, requestedZone = 'Indifferente
     const startIdx = slots.indexOf(booking.time);
     if (startIdx === -1) continue;
     const indices = getOccupiedWindowIndices(startIdx, slots.length, occupancyCount);
-    const zoneKey = zoneCapacities[booking.zone] !== undefined ? booking.zone : 'Interno';
+    const zoneKey = zoneCapacities[booking.zone] !== undefined ? booking.zone : 'Sala Ingresso';
     for (const idx of indices) {
       occupancyBySlot[idx].total += booking.guests;
       occupancyBySlot[idx].byZone[zoneKey] = (occupancyBySlot[idx].byZone[zoneKey] || 0) + booking.guests;
@@ -301,7 +301,7 @@ app.get('/api/admin/bookings', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/bookings', requireAdmin, (req, res) => {
-  const { date, time, guests, zone = 'Interno', firstName, lastName, phone, notes = '', force = false } = req.body;
+  const { date, time, guests, zone = 'Sala Ingresso', firstName, lastName, phone, notes = '', force = false } = req.body;
   if (!date || !time || !guests || !firstName || !phone) {
     return res.status(400).json({ error: 'Dati mancanti per la prenotazione manuale.' });
   }

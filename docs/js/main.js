@@ -526,7 +526,7 @@ async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indi
   const bookings = JSON.parse(localStorage.getItem('pm_bookings') || '[]');
   const slots = settings.slots || [];
   const occupancyCount = settings.occupancySlotsCount || 3;
-  const zoneCapacities = settings.zoneCapacities || { Interno: 24, Bancone: 8, Dehors: 12 };
+  const zoneCapacities = settings.zoneCapacities || { 'Sala Ingresso': 20, 'Sala Interna': 20, 'Sala Primo Piano': 16 };
   const totalCapacity = Object.values(zoneCapacities).reduce((a, b) => a + b, 0);
 
   const dayOfWeek = new Date(`${date}T12:00:00`).getDay();
@@ -542,7 +542,7 @@ async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indi
   for (const b of activeBookings) {
     const startIdx = slots.indexOf(b.time);
     if (startIdx === -1) continue;
-    const zKey = zoneCapacities[b.zone] !== undefined ? b.zone : 'Interno';
+    const zKey = zoneCapacities[b.zone] !== undefined ? b.zone : 'Sala Ingresso';
     for (let i = 0; i < occupancyCount && startIdx + i < slots.length; i++) {
       occ[startIdx + i].total += b.guests;
       occ[startIdx + i].byZone[zKey] += b.guests;

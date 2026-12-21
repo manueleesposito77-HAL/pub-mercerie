@@ -24,9 +24,9 @@
   ],
   "occupancySlotsCount": 3,
   "zoneCapacities": {
-    "Interno": 24,
-    "Bancone": 8,
-    "Dehors": 12
+    "Sala Ingresso": 20,
+    "Sala Interna": 20,
+    "Sala Primo Piano": 16
   },
   "blockedDates": [],
   "blockedSlots": []
