@@ -35,13 +35,19 @@
 - **Mappa & GPS (`public/index.html`)**:
   - Coordinate GPS `41.9351° N, 12.5343° E` (Via Maiella 9, 00141 Roma), iframe Google Maps, pulsanti rapidi Google Maps / Apple Maps / Copia GPS, e JSON-LD `BarOrPub` + `GeoCoordinates`.
 - **Dashboard Admin (`public/admin.html` + `public/js/admin.js`)**:
-  - Login protetto, tabella prenotazioni ordinabile (`makeTableSortable('#bookingsTable')`), prenotazioni telefoniche manuali, blocchi date/orari, capienze per zona, editor menu con form dinamici per sezione, modifica voci, upload/rimozione foto (dimensione fissa `88×88px`) e generatore/stampa QR Code.
+  - Login protetto, tabella prenotazioni ordinabile (`makeTableSortable('#bookingsTable')`), prenotazioni telefoniche manuali, blocchi date/orari, capienze per zona (`Sala Ingresso (Sala TV & Partite)`, `Sala Interna (Tavoli, Bancone & TV)`, `Sala Primo Piano (Saletta Lounge)`), editor menu con form dinamici per sezione, modifica voci, upload/rimozione foto (`88×88px`), generatore/stampa QR Code con logo al centro, **Social Publisher** (anteprima `1080×1350`, upload foto, download/copia e pubblicazione API Meta) e tab **Sicurezza** (cambio password con hash SHA-256).
+- **Social Kit & Integrazione Meta (Instagram & Facebook)**:
+  - **Materiale grafico pronto** in `Materiale Grafico\Social Kit\`: `01_Profilo_IG_FB_1080x1080.png`, `02_Copertina_Facebook_1640x624.jpg`, 5 copertine Highlight IG (`03..07_Highlight_*.png`), 3 post 4:5 (`08..10_Post_*.jpg`) e `LEGGIMI_TESTI_SOCIAL.txt`.
+  - **Cosa serve da Simone per creare i canali e attivare la pubblicazione automatica da `/admin`**:
+    1. Creare Pagina Facebook + Account Professionale Instagram (collegati in Meta Business Suite) usando `mercerie_sempione@outlook.it` e `+39 333 744 2526`.
+    2. Su `developers.facebook.com` creare App Business → da Graph API Explorer generare Token Pagina esteso (60 gg) con permessi `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`.
+    3. Configurare sul server Node.js (`server.js` → `POST /api/admin/social/publish`) le variabili d'ambiente segrete: `META_PAGE_TOKEN`, `META_PAGE_ID`, `META_IG_USER_ID`, `PUBLIC_BASE_URL` (mai esporre il token nel frontend statico!).
+    4. Aggiornare i link social nel sito (`index.html`) non appena i nuovi profili IG/FB sono online.
 - **Documenti per il Titolare**:
-  - `QUESTIONARIO_TITOLARE.md` e `QUESTIONARIO_TITOLARE_PubMercerie.pdf` pronti da inviare/stampare.
+  - `QUESTIONARIO_TITOLARE.md` e `QUESTIONARIO_PubMercerie.pdf` pronti da inviare/stampare.
 
 ## Prossimi Passi (Quando si riprende il progetto)
-1. Ricevere le risposte dal titolare tramite `QUESTIONARIO_TITOLARE_PubMercerie.pdf`.
-2. Aggiornare `data/menu.json` (e `public/data/menu.json`, `docs/data/menu.json`) con i listini definitivi.
-3. Tarare `data/settings.json` con la capienza reale dei tavoli/zone e l'eventuale nuova password admin.
-4. Inserire Ragione Sociale, P.IVA e Privacy/Cookie Policy nel footer e deployare il backend Node.js (`server.js`) su hosting definitivo (es. Render/Railway) con dominio ufficiale.
-5. **Ottimizzazione SEO pre-lancio**: `sitemap.xml`, `robots.txt`, canonical, `og:image` con URL definitivo, JSON-LD completo e collegamento Google Search Console / Google Business Profile.
+1. Ricevere le risposte mancanti dal titolare (nomi cocktail signature, capienze reali esatte delle 3 sale, Ragione Sociale/P.IVA).
+2. Ricevere da Simone il Token Meta esteso + ID Pagina FB / IG e configurare `.env` su hosting Node.js (`server.js`).
+3. Inserire Ragione Sociale, P.IVA e Privacy/Cookie Policy nel footer e deployare `server.js` su dominio ufficiale.
+4. **Ottimizzazione SEO pre-lancio**: `sitemap.xml`, `robots.txt`, canonical, `og:image` con URL definitivo, JSON-LD completo e collegamento Google Search Console / Google Business Profile.
