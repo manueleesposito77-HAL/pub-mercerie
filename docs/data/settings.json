@@ -1,8 +1,12 @@
 {
-  "venueName": "Pub Mercerie",
-  "address": "Via Maiella 9, 00141 Roma (Piazza Sempione / Montesacro)",
-  "openingHours": "Mar-Dom 18:00 - 02:00 (Lunedì chiuso)",
+  "venueName": "Mercerie — Bistrot Sempione",
+  "address": "Via Maiella 9, 00141 Roma (Montesacro / Piazza Sempione)",
+  "openingHours": "Tutti i giorni dalle 16:00 (Lun–Gio e Dom fino alle 24:00, Ven–Sab fino alle 02:00)",
   "slots": [
+    "16:00",
+    "16:30",
+    "17:00",
+    "17:30",
     "18:00",
     "18:30",
     "19:00",

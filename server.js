@@ -82,7 +82,8 @@ function computeDateAvailability(date, guests = 2, requestedZone = 'Indifferente
   const zoneCapacities = settings.zoneCapacities || { Interno: 24, Bancone: 8, Dehors: 12 };
   const totalCapacity = Object.values(zoneCapacities).reduce((a, b) => a + b, 0);
 
-  const isMonday = new Date(`${date}T12:00:00`).getDay() === 1;
+  const dayOfWeek = new Date(`${date}T12:00:00`).getDay();
+  const isWeekendLate = dayOfWeek === 5 || dayOfWeek === 6; // Ven-Sab fino alle 02:00
   const blockedDateEntry = (settings.blockedDates || []).find((b) => b.date === date);
   const activeBookings = bookings.filter((b) => b.date === date && b.status === 'confirmed');
 
@@ -104,12 +105,12 @@ function computeDateAvailability(date, guests = 2, requestedZone = 'Indifferente
   }
 
   return slots.map((time, idx) => {
-    if (isMonday) {
+    if (!isWeekendLate && (time === '23:30' || time === '00:00' || time === '00:30')) {
       return {
         time,
         available: false,
         remaining: 0,
-        reason: 'Chiuso (Lunedì)'
+        reason: 'Chiusura 24:00'
       };
     }
 
@@ -167,13 +168,14 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'adm
 
 // --- API Pubbliche ---
 app.get('/api/menu', (req, res) => {
-  const menu = readJSON(MENU_FILE, { tapList: [], bottles: [], cocktails: [], food: [] });
+  const menu = readJSON(MENU_FILE, { tapList: [], cocktails: [], wines: [], spirits: [], food: [] });
   if (req.query.public === '1') {
     const filterAvail = (arr) => (arr || []).filter((item) => item.available !== false);
     return res.json({
       tapList: filterAvail(menu.tapList),
-      bottles: filterAvail(menu.bottles),
       cocktails: filterAvail(menu.cocktails),
+      wines: filterAvail(menu.wines),
+      spirits: filterAvail(menu.spirits),
       food: filterAvail(menu.food)
     });
   }

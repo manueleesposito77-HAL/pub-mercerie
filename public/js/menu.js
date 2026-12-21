@@ -12,10 +12,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   let searchQuery = '';
 
   const sectionLabels = {
-    tapList: 'Birre alla Spina (Tap List)',
-    bottles: 'Birre in Bottiglia & Lattina',
-    cocktails: 'Signature Cocktail & Classici',
-    food: 'Food & Sfizi da Pub'
+    tapList: 'Birre alla Spina',
+    cocktails: 'Cocktail — Tutti a €5',
+    wines: 'Vini alla Mescita, Bottiglie & La Vetrina',
+    spirits: 'Bottigliera (Gin, Vodka, Whisky, Tequila & Mezcal)',
+    food: 'Food (Taglieri, Pinse & Fritti)'
   };
 
   try {
@@ -56,7 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   function render() {
-    const keys = activeCategory === 'all' ? ['tapList', 'bottles', 'cocktails', 'food'] : [activeCategory];
+    const keys = activeCategory === 'all' ? ['tapList', 'cocktails', 'wines', 'spirits', 'food'] : [activeCategory];
     let html = '';
 
     for (const key of keys) {

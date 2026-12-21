@@ -2,213 +2,342 @@
   "tapList": [
     {
       "id": "tap-1",
-      "name": "Sempione Hoppy",
-      "brewery": "Birrificio Rionale Roma",
-      "style": "American IPA",
-      "abv": "6.4%",
-      "format": "0.4L / 0.2L",
-      "price": "6.50€ / 4.00€",
-      "description": "Note agrumate di pompelmo rosa, resina di pino e finale secco e pulito.",
+      "name": "Heineken",
+      "brewery": "Alla Spina",
+      "style": "Lager",
+      "abv": "5%",
+      "format": "Piccola / Media",
+      "price": "€3 / €5",
+      "description": "Birra chiara a bassa fermentazione, fresca e dissetante.",
       "available": true
     },
     {
       "id": "tap-2",
-      "name": "Maiella Keller",
-      "brewery": "Officina Birra Laziale",
-      "style": "Keller Pils",
-      "abv": "4.9%",
-      "format": "0.4L / 0.2L",
-      "price": "6.00€ / 3.50€",
-      "description": "Non filtrata, fresca, erbacea con luppoli nobili tedeschi e bevuta scorrevole.",
+      "name": "Bulldog Strong Lager",
+      "brewery": "Alla Spina",
+      "style": "Strong Lager",
+      "abv": "8,7%",
+      "format": "Piccola / Media",
+      "price": "€3 / €6",
+      "description": "Corposa e decisa, dal gusto pieno e leggermente maltato.",
       "available": true
     },
     {
       "id": "tap-3",
-      "name": "Velvet Mercerie",
-      "brewery": "Hop Lab Trastevere",
-      "style": "Oatmeal Stout",
-      "abv": "5.8%",
-      "format": "0.4L / 0.2L",
-      "price": "6.50€ / 4.00€",
-      "description": "Cremosa e vellutata, sentori di caffè tostato, cacao amaro e nocciola.",
+      "name": "Lagunitas IPA",
+      "brewery": "Alla Spina",
+      "style": "American IPA",
+      "abv": "6,2%",
+      "format": "Piccola / Media",
+      "price": "€3 / €6",
+      "description": "Luppolata, aromatica con note agrumate e finale equilibrato.",
       "available": true
     },
     {
       "id": "tap-4",
-      "name": "Aniene Sour",
-      "brewery": "Wild Ferment Roma",
-      "style": "Berliner Weisse / Sour",
-      "abv": "4.2%",
-      "format": "0.3L",
-      "price": "6.50€",
-      "description": "Acidità rinfrescante con aggiunta di marasche del territorio e scorza di lime.",
-      "available": true
-    },
-    {
-      "id": "tap-5",
-      "name": "Montesacro Haze",
-      "brewery": "Birrificio Indipendente",
-      "style": "NEIPA",
-      "abv": "6.8%",
-      "format": "0.4L / 0.2L",
-      "price": "7.00€ / 4.50€",
-      "description": "Torbida, succosa e tropicale con mango, frutto della passione e avena.",
-      "available": true
-    }
-  ],
-  "bottles": [
-    {
-      "id": "bot-1",
-      "name": "Saison du Quartier",
-      "brewery": "Fermento Artigiano",
-      "style": "Belgian Saison",
-      "abv": "6.2%",
-      "format": "33cl Bottiglia",
-      "price": "7.00€",
-      "description": "Speziata al pepe nero, coriandolo e scorza d'arancia amara.",
-      "available": true
-    },
-    {
-      "id": "bot-2",
-      "name": "Midnight Barrel",
-      "brewery": "Brasseria del Bosco",
-      "style": "Imperial Stout",
-      "abv": "10.5%",
-      "format": "33cl Bottiglia",
-      "price": "10.00€",
-      "description": "Affinata in botte di bourbon, note di vaniglia, legno e cioccolato fondente.",
-      "available": true
-    },
-    {
-      "id": "bot-3",
-      "name": "Zero Pensieri",
-      "brewery": "Free Hop Brewery",
-      "style": "Pale Ale (Gluten Free)",
-      "abv": "4.8%",
-      "format": "33cl Lattina",
-      "price": "6.00€",
-      "description": "Leggera, floreale e certificata senza glutine.",
+      "name": "Birra Moretti La Rossa",
+      "brewery": "Alla Spina",
+      "style": "Doppelbock / Rossa",
+      "abv": "7,2%",
+      "format": "Piccola / Media",
+      "price": "€3 / €6",
+      "description": "Malto tostato, note di caramello e gusto caldo e avvolgente.",
       "available": true
     }
   ],
   "cocktails": [
     {
       "id": "ck-1",
-      "name": "Ex Mercerie Negroni",
-      "category": "Signature",
-      "ingredients": "Gin botanico romano, Vermouth Rosso infuso al rosmarino, Bitter affumicato, scorza d'arancia",
-      "aromaProfile": "Balsamico, amaro, leggermente affumicato",
-      "price": "10.00€",
+      "name": "Spritz (tutti a €5)",
+      "category": "Spritz",
+      "ingredients": "Aperol, Campari, Hugo, Cynar, Sarti Rosa, Passoã, Midori.",
+      "aromaProfile": "Tutti gli Spritz a €5",
+      "price": "€5",
       "available": true
     },
     {
       "id": "ck-2",
-      "name": "Sempione Mule",
-      "category": "Signature",
-      "ingredients": "Vodka artigianale, riduzione di birra IPA allo zenzero, lime fresco, ginger beer",
-      "aromaProfile": "Speziato, agrumato, luppolato",
-      "price": "9.50€",
+      "name": "Negroni & Negrosky",
+      "category": "Grandi Classici",
+      "ingredients": "Gin (Negroni) o Vodka (Negrosky), Bitter, Vermouth Rosso.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
       "available": true
     },
     {
       "id": "ck-3",
-      "name": "Via Maiella Old Fashioned",
-      "category": "Signature",
-      "ingredients": "Bourbon Whiskey, sciroppo di malto d'orzo tostato, Angostura, bitter al cacao",
-      "aromaProfile": "Caldo, maltato, avvolgente",
-      "price": "11.00€",
+      "name": "Boulevardier",
+      "category": "Grandi Classici",
+      "ingredients": "Whiskey, Bitter, Vermouth Rosso.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
       "available": true
     },
     {
       "id": "ck-4",
-      "name": "Mezcal Paloma della Notte",
-      "category": "Signature",
-      "ingredients": "Mezcal artisanal, pompelmo rosa fresco, agave, soda al sale nero",
-      "aromaProfile": "Fumoso, fresco, sapido",
-      "price": "11.00€",
+      "name": "Margarita & Piña Colada",
+      "category": "Grandi Classici",
+      "ingredients": "Tequila, triple sec e lime (Margarita) / Rum, ananas e cocco (Piña Colada).",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
       "available": true
     },
     {
       "id": "ck-5",
-      "name": "Boulevardier Classico",
-      "category": "Classici",
-      "ingredients": "Bourbon o Rye Whiskey, Campari, Vermouth Dolce",
-      "aromaProfile": "Strutturato, amaricante, deciso",
-      "price": "9.00€",
+      "name": "Long Island & Japanese Iced Tea",
+      "category": "Grandi Classici",
+      "ingredients": "Vodka, Gin, Rum, Tequila, Triple Sec (o Midori), limone e cola/soda.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
       "available": true
     },
     {
       "id": "ck-6",
-      "name": "Gin Tonic Botanico",
-      "category": "Classici",
-      "ingredients": "Selezione di Gin artigianali, tonica premium, botanicals freschi",
-      "aromaProfile": "Secco, erbaceo, rinfrescante",
-      "price": "9.00€",
+      "name": "Whiskey Sour & Amaretto Sour",
+      "category": "Grandi Classici",
+      "ingredients": "Whiskey o Amaretto, succo di limone fresco, sciroppo di zucchero.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-7",
+      "name": "Cocktail Personalizzati alla Frutta",
+      "category": "Alcolici & Analcolici",
+      "ingredients": "Proposte personalizzate alla frutta, sia alcoliche che analcoliche. Chiedi al banco.",
+      "aromaProfile": "Su richiesta",
+      "price": "€5",
+      "available": true
+    }
+  ],
+  "wines": [
+    {
+      "id": "wn-1",
+      "name": "Casale Rocchi — Vini alla Mescita (Lazio IGP)",
+      "category": "Alla Mescita",
+      "description": "Chardonnay (bianco), Cesanese e Syrah (rossi). Bicchiere €2,50 · Bottiglia €10.",
+      "price": "€2,50 / €10",
+      "available": true
+    },
+    {
+      "id": "wn-2",
+      "name": "Falco Pecchiaiolo Montefalco Grechetto",
+      "category": "Bottiglie Bianchi",
+      "description": "Benedetti & Grigi — Bianco strutturato e minerale.",
+      "price": "€25",
+      "available": true
+    },
+    {
+      "id": "wn-3",
+      "name": "Filare 52 Riesling",
+      "category": "Bottiglie Bianchi",
+      "description": "Manuelina — Fresco, aromatico e sapido.",
+      "price": "€30",
+      "available": true
+    },
+    {
+      "id": "wn-4",
+      "name": "Gewürztraminer Cantina Aldeno",
+      "category": "Bottiglie Bianchi",
+      "description": "Intenso, floreale e avvolgente.",
+      "price": "€30",
+      "available": true
+    },
+    {
+      "id": "wn-5",
+      "name": "Schulthaus Pinot Bianco 2025",
+      "category": "Bottiglie Bianchi",
+      "description": "St. Michael-Eppan — Elegante, equilibrato e persistente.",
+      "price": "€35",
+      "available": true
+    },
+    {
+      "id": "wn-6",
+      "name": "Appassimento Domini Veneti",
+      "category": "Bottiglie Rossi",
+      "description": "Rosso morbido, caldo e fruttato.",
+      "price": "€25",
+      "available": true
+    },
+    {
+      "id": "wn-7",
+      "name": "Falco Lanario Montefalco DOC",
+      "category": "Bottiglie Rossi",
+      "description": "Benedetti & Grigi — Rosso intenso e di carattere.",
+      "price": "€30",
+      "available": true
+    },
+    {
+      "id": "wn-8",
+      "name": "Pinot Noir 2025 St. Michael-Eppan",
+      "category": "Bottiglie Rossi",
+      "description": "Elegante, frutti di bosco e tannino fine.",
+      "price": "€35",
+      "available": true
+    },
+    {
+      "id": "wn-9",
+      "name": "Etna Bianco 2024 La Gelsomina",
+      "category": "La Vetrina",
+      "description": "Selezione dalla nostra vetrina vini.",
+      "price": "€35",
+      "available": true
+    },
+    {
+      "id": "wn-10",
+      "name": "Franciacorta Brut Ugo Vezzoli",
+      "category": "La Vetrina",
+      "description": "Bollicina metodo classico dalla nostra vetrina.",
+      "price": "€35",
+      "available": true
+    },
+    {
+      "id": "wn-11",
+      "name": "Le Volte dell'Ornellaia 2023",
+      "category": "La Vetrina",
+      "description": "Selezione prestigiosa dalla nostra vetrina.",
+      "price": "€50",
+      "available": true
+    },
+    {
+      "id": "wn-12",
+      "name": "Testarossa 2022 Pasetti Montepulciano Riserva",
+      "category": "La Vetrina",
+      "description": "Montepulciano d'Abruzzo Riserva dalla nostra vetrina.",
+      "price": "€50",
+      "available": true
+    },
+    {
+      "id": "wn-13",
+      "name": "Sancerre Terres de Silex 2023 Hubert Brochard",
+      "category": "La Vetrina",
+      "description": "Sauvignon Blanc della Loira dalla nostra vetrina.",
+      "price": "€60",
+      "available": true
+    },
+    {
+      "id": "wn-14",
+      "name": "Tignanello Antinori",
+      "category": "La Vetrina",
+      "description": "Super Tuscan iconico dalla nostra vetrina.",
+      "price": "€200",
+      "available": true
+    }
+  ],
+  "spirits": [
+    {
+      "id": "sp-1",
+      "name": "Gin (Tonic / Liscio)",
+      "category": "Gin",
+      "description": "Tanqueray €6/€5 · Bombay Sapphire €6/€5 · Roku €7/€6 · Nordés €7/€6 · Gin Mare €7/€6 · Martin Miller's €7/€6 · Fifty Pounds €7/€6 · Glendalough Rose €7/€6 · Ambrosia Day Edition €7/€6 · Hendrick's €8/€6 · Another Hendrick's €8/€7 · Cubical €8/€6 · Portofino €10/€8.",
+      "price": "da €5",
+      "available": true
+    },
+    {
+      "id": "sp-2",
+      "name": "Vodka (Liscia / Miscelaz.)",
+      "category": "Vodka",
+      "description": "Eristoff €4/€5 · Eiko €6/€7 · Grey Goose €6/€7 · Belvedere €6/€7 · Beluga Noble €7/€8.",
+      "price": "da €4",
+      "available": true
+    },
+    {
+      "id": "sp-3",
+      "name": "Whisky (Liscio / Miscelaz.)",
+      "category": "Whisky",
+      "description": "Jim Beam €5/€5 · O'Donnelly €5/€5 · Jameson €5/€5 · Wild Turkey €5/€5 · Jack Daniel's Honey €5/€5 · Monkey Shoulder €6/€6 · Aberfeldy 12 €7/€7 · Laphroaig 10 €8/€8 · Talisker 10 €8/€8 · Akashi €8/€8 · Lagavulin 8 €10/€10.",
+      "price": "da €5",
+      "available": true
+    },
+    {
+      "id": "sp-4",
+      "name": "Tequila e Mezcal (Liscia / Miscelaz.)",
+      "category": "Tequila & Mezcal",
+      "description": "Jose Cuervo Especial Silver €5/€5 · Cazadores Reposado €6/€6 · Herradura Reposado €8/€8 · Perro de San Juan mezcal Espadín €8/€8.",
+      "price": "da €5",
       "available": true
     }
   ],
   "food": [
     {
       "id": "fd-1",
-      "name": "Tagliere della Merceria",
+      "name": "Tagliere Misto Salumi e Formaggi",
       "category": "Taglieri",
-      "description": "Selezione di salumi laziali, pecorino romano DOP, caciotta al tartufo, miele di castagno, giardiniera fatta in casa e focaccia calda.",
-      "allergens": "Glutine, Lattosio",
-      "price": "16.00€",
+      "description": "Selezione che varia di mese in mese.",
+      "allergens": "Lattosio",
+      "price": "€5 a persona",
       "available": true
     },
     {
       "id": "fd-2",
-      "name": "Mercerie Smash Burger",
-      "category": "Burger",
-      "description": "Doppio smash burger di manzo maremmano, cheddar fuso, bacon croccante, cipolla caramellata alla Stout, salsa della casa e patate dippers.",
-      "allergens": "Glutine, Lattosio, Uova, Senape",
-      "price": "14.00€",
+      "name": "Tagliere Solo Salumi o Solo Formaggi",
+      "category": "Taglieri",
+      "description": "Porzione più abbondante con solo salumi o solo formaggi.",
+      "allergens": "Lattosio (se formaggi)",
+      "price": "€5 a persona",
       "available": true
     },
     {
       "id": "fd-3",
-      "name": "Pulled Pork alla IPA",
-      "category": "Burger",
-      "description": "Spalla di maiale cotta a bassa temperatura 12 ore sfumata alla nostra IPA, coleslaw croccante e pane brioche artigianale.",
-      "allergens": "Glutine, Lattosio, Uova",
-      "price": "13.50€",
+      "name": "Pinsa Marinara",
+      "category": "Pinse",
+      "description": "Base croccante con pomodoro, aglio e origano.",
+      "allergens": "Glutine",
+      "price": "€6",
       "available": true
     },
     {
       "id": "fd-4",
-      "name": "Supplì del Quartiere (3 pz)",
-      "category": "Fritti & Sfizi",
-      "description": "Classico al ragù, cacio e pepe con guanciale croccante, e 'nduja & provola affumicata.",
-      "allergens": "Glutine, Lattosio, Uova",
-      "price": "8.00€",
+      "name": "Pinsa Margherita",
+      "category": "Pinse",
+      "description": "Pomodoro, mozzarella e basilico.",
+      "allergens": "Glutine, Lattosio",
+      "price": "€7",
       "available": true
     },
     {
       "id": "fd-5",
-      "name": "Guacamole Espresso & Nachos",
-      "category": "Fritti & Sfizi",
-      "description": "Avocado fresco schiacciato al momento con lime, coriandolo, cipolla rossa, jalapeño e tortillas croccanti.",
+      "name": "Pinsa Marinara con Pomodori Secchi",
+      "category": "Pinse",
+      "description": "Pomodoro, pomodori secchi e origano.",
+      "allergens": "Glutine",
+      "price": "€7",
+      "available": true
+    },
+    {
+      "id": "fd-6",
+      "name": "Pinse Speciali",
+      "category": "Pinse",
+      "description": "A scelta tra: Patate e salsiccia, Boscaiola, Diavola, Fiori di zucca mozzarella e alici, Contadina (pomodori secchi, melanzane sott'olio e mix di verdure).",
+      "allergens": "Glutine, Lattosio, Pesce (alici)",
+      "price": "€8",
+      "available": true
+    },
+    {
+      "id": "fd-7",
+      "name": "Pinsa Margherita con Bufala",
+      "category": "Pinse",
+      "description": "Pomodoro e mozzarella di bufala.",
+      "allergens": "Glutine, Lattosio",
+      "price": "€9",
+      "available": true
+    },
+    {
+      "id": "fd-8",
+      "name": "Patatine Fritte",
+      "category": "Fritti",
+      "description": "Porzione di patatine fritte dorate e croccanti.",
       "allergens": "Nessuno",
-      "price": "8.00€",
+      "price": "€3",
       "available": true
     },
     {
-      "id": "fd-6",
-      "name": "Patate Rustiche & Salsa Cheddar Bacon",
-      "category": "Fritti & Sfizi",
-      "description": "Patate tagliate a mano con buccia, fonduta di cheddar artigianale e crumble di bacon.",
-      "allergens": "Lattosio",
-      "price": "7.50€",
-      "available": true
-    },
-    {
-      "id": "fd-6",
-      "name": "Birramisù della Casa",
-      "category": "Dolci",
-      "description": "Rivisitazione del tiramisù con savoiardi inzuppati nella nostra Oatmeal Stout e crema al mascarpone.",
-      "allergens": "Glutine, Lattosio, Uova",
-      "price": "6.50€",
+      "id": "fd-9",
+      "name": "Mix di Verdure Fritte",
+      "category": "Fritti",
+      "description": "Verdure di stagione pastellate e fritte al momento.",
+      "allergens": "Glutine",
+      "price": "€3",
       "available": true
     }
   ]

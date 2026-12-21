@@ -327,9 +327,10 @@ function renderAdminMenu() {
   const container = document.getElementById('adminMenuSections');
   const labels = {
     tapList: 'Birre alla Spina',
-    bottles: 'Bottiglie & Lattine',
-    cocktails: 'Signature & Cocktail',
-    food: 'Food & Sfizi'
+    cocktails: 'Cocktail — Tutti a €5',
+    wines: 'Vini & La Vetrina',
+    spirits: 'Bottigliera (Gin, Vodka, Whisky, Tequila & Mezcal)',
+    food: 'Food (Taglieri, Pinse & Fritti)'
   };
 
   container.innerHTML = Object.keys(labels)
@@ -399,18 +400,36 @@ const SECTION_FIELD_CONFIG = {
   },
   cocktails: {
     subLabel: 'Categoria',
-    subPlaceholder: 'Signature oppure Classici',
+    subPlaceholder: 'Spritz oppure Grandi Classici',
     showStyle: true,
-    styleLabel: 'Profilo aromatico',
-    stylePlaceholder: 'Es. Fresco, agrumato, affumicato',
+    styleLabel: 'Nota / Profilo',
+    stylePlaceholder: 'Es. Classico · €5',
     showExtra1: false,
     showExtra2: false,
     descLabel: 'Ingredienti principali',
-    descPlaceholder: 'Gin, Vermouth, Bitter, scorza d\'arancia...'
+    descPlaceholder: 'Gin, Vermouth, Bitter...'
+  },
+  wines: {
+    subLabel: 'Categoria',
+    subPlaceholder: 'Alla Mescita, Bottiglie Bianchi, Rossi, La Vetrina',
+    showStyle: false,
+    showExtra1: false,
+    showExtra2: false,
+    descLabel: 'Descrizione / Cantina',
+    descPlaceholder: 'Cantina, annata o note'
+  },
+  spirits: {
+    subLabel: 'Distillato',
+    subPlaceholder: 'Gin, Vodka, Whisky, Tequila & Mezcal',
+    showStyle: false,
+    showExtra1: false,
+    showExtra2: false,
+    descLabel: 'Etichette e Prezzi',
+    descPlaceholder: 'Elenco bottiglie e prezzi liscio/miscelato'
   },
   food: {
     subLabel: 'Categoria',
-    subPlaceholder: 'Es. Taglieri, Burger, Fritti & Sfizi, Dolci',
+    subPlaceholder: 'Es. Taglieri, Pinse, Fritti',
     showStyle: false,
     showExtra1: false,
     showExtra2: true,

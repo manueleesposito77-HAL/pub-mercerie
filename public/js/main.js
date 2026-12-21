@@ -68,7 +68,7 @@ async function initMenuPreview() {
 
 function renderMenuCategory(category, container) {
   if (!cachedMenu) return;
-  const items = (cachedMenu[category] || []).slice(0, 6);
+  const items = (cachedMenu[category] || []).slice(0, 14);
 
   if (!items.length) {
     container.innerHTML = '<p style="color: var(--text-secondary);">Nessuna proposta disponibile in questa sezione.</p>';
@@ -450,7 +450,8 @@ async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indi
   const zoneCapacities = settings.zoneCapacities || { Interno: 24, Bancone: 8, Dehors: 12 };
   const totalCapacity = Object.values(zoneCapacities).reduce((a, b) => a + b, 0);
 
-  const isMonday = new Date(`${date}T12:00:00`).getDay() === 1;
+  const dayOfWeek = new Date(`${date}T12:00:00`).getDay();
+  const isWeekendLate = dayOfWeek === 5 || dayOfWeek === 6;
   const blockedDate = (settings.blockedDates || []).find((b) => b.date === date);
   const activeBookings = bookings.filter((b) => b.date === date && b.status === 'confirmed');
 
@@ -472,7 +473,9 @@ async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indi
   return {
     date,
     slots: slots.map((time, idx) => {
-      if (isMonday) return { time, available: false, remaining: 0, reason: 'Chiuso (Lunedì)' };
+      if (!isWeekendLate && (time === '23:30' || time === '00:00' || time === '00:30')) {
+        return { time, available: false, remaining: 0, reason: 'Chiusura 24:00' };
+      }
       if (blockedDate) return { time, available: false, remaining: 0, reason: blockedDate.reason || 'Chiuso' };
       const blockedSlot = (settings.blockedSlots || []).find((s) => s.date === date && s.time === time);
       if (blockedSlot) return { time, available: false, remaining: 0, reason: blockedSlot.reason || 'Non disponibile' };
