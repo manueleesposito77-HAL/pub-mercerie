@@ -491,6 +491,16 @@ body.has-fixed-bg .section:not(.section-alt) {
   height: 100%;
 }
 
+.concept-dual-stack .concept-image-wrap {
+  aspect-ratio: 16 / 10;
+}
+
+.concept-dual-stack .concept-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .concept-image-wrap {
   position: relative;
   border-radius: var(--radius-lg);
