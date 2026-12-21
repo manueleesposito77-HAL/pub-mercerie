@@ -372,7 +372,13 @@ function initScrollAnimations() {
     .map((a) => document.querySelector(a.getAttribute('href')))
     .filter(Boolean);
 
-  if (reveals.length && 'IntersectionObserver' in window) {
+  // Aggiunge animazione a cascata anche alle card interne
+  document.querySelectorAll('.pillar-card, .contact-card').forEach((card, i) => {
+    card.classList.add('reveal', `reveal-delay-${(i % 4) + 1}`);
+  });
+  const allReveals = document.querySelectorAll('.reveal');
+
+  if (allReveals.length && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
       (entries, obs) => {
         entries.forEach((entry) => {
@@ -382,11 +388,11 @@ function initScrollAnimations() {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.16, rootMargin: '0px 0px -70px 0px' }
     );
-    reveals.forEach((el) => observer.observe(el));
+    allReveals.forEach((el) => observer.observe(el));
   } else {
-    reveals.forEach((el) => el.classList.add('is-visible'));
+    allReveals.forEach((el) => el.classList.add('is-visible'));
   }
 
   window.addEventListener(
