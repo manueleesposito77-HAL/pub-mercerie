@@ -413,7 +413,7 @@ function initScrollAnimations() {
 
 // --- Lightbox Galleria ---
 function initGalleryLightbox() {
-  const items = Array.from(document.querySelectorAll('#galleryStrip .gallery-item'));
+  const items = Array.from(document.querySelectorAll('#galleryStrip .gallery-item, .concept-image-wrap[data-full]'));
   const modal = document.getElementById('galleryLightbox');
   const lbImg = document.getElementById('lbImage');
   const lbCap = document.getElementById('lbCaption');
