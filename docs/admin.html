@@ -109,6 +109,7 @@
         <button class="tab-btn" data-panel="panelMenu">Gestione Menu</button>
         <button class="tab-btn" data-panel="panelSocial">Social Publisher</button>
         <button class="tab-btn" data-panel="panelQr">QR Code Tavoli</button>
+        <button class="tab-btn" data-panel="panelSecurity">Sicurezza</button>
       </div>
 
       <!-- PANEL 1: PRENOTAZIONI -->
@@ -279,28 +280,6 @@
           <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Blocchi Attivi</h3>
           <div id="activeBlocksList" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
         </div>
-
-        <div class="card-box">
-          <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--accent-amber);">Sicurezza &amp; Cambio Password Admin</h3>
-          <form id="changePasswordForm" class="form-grid form-grid-2">
-            <div class="form-group">
-              <label for="curPass">Password attuale *</label>
-              <input type="password" id="curPass" class="form-control" required />
-            </div>
-            <div class="form-group">
-              <label for="newPass">Nuova password (min. 6 caratteri) *</label>
-              <input type="password" id="newPass" minlength="6" class="form-control" required />
-            </div>
-            <div class="form-group">
-              <label for="confirmPass">Conferma nuova password *</label>
-              <input type="password" id="confirmPass" minlength="6" class="form-control" required />
-            </div>
-            <div style="display: flex; align-items: flex-end;">
-              <button type="submit" class="btn btn-primary btn-sm">Aggiorna Password</button>
-            </div>
-            <div id="passFeedback" style="grid-column: 1 / -1;"></div>
-          </form>
-        </div>
       </div>
 
       <!-- PANEL 3: GESTIONE MENU -->
@@ -441,6 +420,34 @@
             <a id="adminQrDownload" download="pub-mercerie-qr-tavoli.png" class="btn btn-primary">Scarica PNG</a>
             <button onclick="window.print()" class="btn btn-outline">Stampa Locandina</button>
           </div>
+        </div>
+      </div>
+
+      <!-- PANEL 6: SICUREZZA -->
+      <div id="panelSecurity" class="admin-panel">
+        <div class="card-box" style="max-width: 640px;">
+          <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--accent-amber);">Sicurezza &amp; Cambio Password Admin</h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem;">
+            Aggiorna la password di accesso alla Dashboard Staff.
+          </p>
+          <form id="changePasswordForm" class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="curPass">Password attuale *</label>
+              <input type="password" id="curPass" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="newPass">Nuova password (min. 6 caratteri) *</label>
+              <input type="password" id="newPass" minlength="6" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="confirmPass">Conferma nuova password *</label>
+              <input type="password" id="confirmPass" minlength="6" class="form-control" required />
+            </div>
+            <div style="display: flex; align-items: flex-end;">
+              <button type="submit" class="btn btn-primary btn-sm">Aggiorna Password</button>
+            </div>
+            <div id="passFeedback" style="grid-column: 1 / -1;"></div>
+          </form>
         </div>
       </div>
     </section>
