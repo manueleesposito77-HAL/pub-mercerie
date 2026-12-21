@@ -373,7 +373,7 @@ const SECTION_FIELD_CONFIG = {
     subPlaceholder: 'Es. Birrificio Rionale Roma',
     showStyle: true,
     styleLabel: 'Stile',
-    stylePlaceholder: 'Es. American IPA, Keller Pils',
+    stylePlaceholder: 'Es. Lager, American IPA, Strong Lager',
     showExtra1: true,
     extra1Label: 'Gradazione (ABV%)',
     extra1Placeholder: 'Es. 6.4%',
