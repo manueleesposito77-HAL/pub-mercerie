@@ -507,6 +507,10 @@ body.has-fixed-bg .section:not(.section-alt) {
     height: 100%;
     min-height: 260px;
   }
+  .concept-media-top {
+    margin-top: 2rem;
+    height: calc(100% - 2rem);
+  }
   .concept-image-wrap img {
     position: absolute;
     inset: 0;
