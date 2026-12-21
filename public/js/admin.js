@@ -26,7 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({ password })
       });
       if (res.status === 404 || res.status === 405) {
-        if (password !== 'Mercerie2026!') throw new Error('Password errata.');
+        const expectedPass = localStorage.getItem('pm_admin_pass') || 'Mercerie2026!';
+        if (password !== expectedPass) throw new Error('Password errata.');
         authToken = 'static-demo-token';
       } else {
         const data = await res.json();
@@ -623,6 +624,37 @@ function bindAdminForms() {
 
   document.getElementById('bType').addEventListener('change', (e) => {
     document.getElementById('bTimeGroup').style.display = e.target.value === 'slot' ? 'flex' : 'none';
+  });
+
+  document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('passFeedback');
+    fb.innerHTML = '';
+    const currentPassword = document.getElementById('curPass').value;
+    const newPassword = document.getElementById('newPass').value;
+    const confirmPassword = document.getElementById('confirmPass').value;
+
+    if (newPassword !== confirmPassword) {
+      fb.innerHTML = '<div class="alert alert-error">La nuova password e la conferma non coincidono.</div>';
+      return;
+    }
+
+    try {
+      if (authToken === 'static-demo-token') {
+        const expectedPass = localStorage.getItem('pm_admin_pass') || 'Mercerie2026!';
+        if (currentPassword !== expectedPass) throw new Error('Password attuale non corretta.');
+        localStorage.setItem('pm_admin_pass', newPassword);
+      } else {
+        await apiFetch('/api/admin/change-password', {
+          method: 'POST',
+          body: JSON.stringify({ currentPassword, newPassword })
+        });
+      }
+      fb.innerHTML = '<div class="alert alert-success">Password aggiornata con successo!</div>';
+      e.target.reset();
+    } catch (err) {
+      fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+    }
   });
 
   document.getElementById('blockForm').addEventListener('submit', async (e) => {

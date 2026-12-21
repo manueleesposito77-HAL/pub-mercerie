@@ -255,12 +255,35 @@ app.get('/api/qrcode', async (req, res) => {
 });
 
 // --- API Admin ---
+function hashPassword(pw) {
+  return crypto.createHash('sha256').update(String(pw)).digest('hex');
+}
+
+function getExpectedPasswordHash() {
+  const settings = readJSON(SETTINGS_FILE, {});
+  return settings.adminPasswordHash || hashPassword(ADMIN_PASSWORD);
+}
+
 app.post('/api/admin/login', (req, res) => {
   const { password } = req.body;
-  if (password !== ADMIN_PASSWORD) {
+  if (!password || hashPassword(password) !== getExpectedPasswordHash()) {
     return res.status(401).json({ error: 'Password errata.' });
   }
   res.json({ token: createToken() });
+});
+
+app.post('/api/admin/change-password', requireAdmin, (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+  if (!currentPassword || !newPassword || String(newPassword).length < 6) {
+    return res.status(400).json({ error: 'La nuova password deve avere almeno 6 caratteri.' });
+  }
+  if (hashPassword(currentPassword) !== getExpectedPasswordHash()) {
+    return res.status(401).json({ error: 'Password attuale non corretta.' });
+  }
+  const settings = readJSON(SETTINGS_FILE, {});
+  settings.adminPasswordHash = hashPassword(newPassword);
+  writeJSON(SETTINGS_FILE, settings);
+  res.json({ updated: true });
 });
 
 app.get('/api/admin/bookings', requireAdmin, (req, res) => {

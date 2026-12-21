@@ -279,6 +279,28 @@
           <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Blocchi Attivi</h3>
           <div id="activeBlocksList" style="display: flex; flex-direction: column; gap: 0.65rem;"></div>
         </div>
+
+        <div class="card-box">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--accent-amber);">Sicurezza &amp; Cambio Password Admin</h3>
+          <form id="changePasswordForm" class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="curPass">Password attuale *</label>
+              <input type="password" id="curPass" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="newPass">Nuova password (min. 6 caratteri) *</label>
+              <input type="password" id="newPass" minlength="6" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="confirmPass">Conferma nuova password *</label>
+              <input type="password" id="confirmPass" minlength="6" class="form-control" required />
+            </div>
+            <div style="display: flex; align-items: flex-end;">
+              <button type="submit" class="btn btn-primary btn-sm">Aggiorna Password</button>
+            </div>
+            <div id="passFeedback" style="grid-column: 1 / -1;"></div>
+          </form>
+        </div>
       </div>
 
       <!-- PANEL 3: GESTIONE MENU -->
