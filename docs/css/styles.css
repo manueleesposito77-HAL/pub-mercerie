@@ -473,7 +473,7 @@ body.has-fixed-bg .section:not(.section-alt) {
   display: grid;
   grid-template-columns: 1fr;
   gap: 2.5rem;
-  align-items: center;
+  align-items: stretch;
 }
 
 @media (min-width: 860px) {
@@ -486,7 +486,9 @@ body.has-fixed-bg .section:not(.section-alt) {
 .concept-dual-stack {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 1.25rem;
+  height: 100%;
 }
 
 .concept-image-wrap {
