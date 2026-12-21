@@ -107,6 +107,7 @@
         <button class="tab-btn active" data-panel="panelBookings">Prenotazioni</button>
         <button class="tab-btn" data-panel="panelBlocks">Blocchi &amp; Capienze</button>
         <button class="tab-btn" data-panel="panelMenu">Gestione Menu</button>
+        <button class="tab-btn" data-panel="panelSocial">Social Publisher</button>
         <button class="tab-btn" data-panel="panelQr">QR Code Tavoli</button>
       </div>
 
@@ -336,7 +337,76 @@
         <div id="adminMenuSections"></div>
       </div>
 
-      <!-- PANEL 4: QR CODE TAVOLI -->
+      <!-- PANEL 4: SOCIAL PUBLISHER -->
+      <div id="panelSocial" class="admin-panel">
+        <div class="form-grid form-grid-2">
+          <div class="card-box">
+            <h3 style="font-size: 1.25rem; color: var(--accent-amber); margin-bottom: 0.75rem;">Crea Contenuto Social (FB &amp; IG)</h3>
+            <form id="socialPublisherForm" class="form-grid">
+              <div class="form-group">
+                <label for="socTemplate">Modello rapido</label>
+                <select id="socTemplate" class="form-control">
+                  <option value="partita">Partita in TV</option>
+                  <option value="cocktail">Cocktail Base a €5</option>
+                  <option value="aperto">Siamo Aperti (Orari)</option>
+                  <option value="libero">Post Libero</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="socBgPreset">Immagine di sfondo (o carica la tua sotto)</label>
+                <select id="socBgPreset" class="form-control">
+                  <option value="images/sala-tv.jpg">Sala TV (Partite)</option>
+                  <option value="images/hero-bg.jpg">Panoramica Locale</option>
+                  <option value="images/gallery-main.jpg">Bancone &amp; Bottigliera</option>
+                  <option value="images/gallery-2.jpg">Preparazione Cocktail</option>
+                  <option value="images/gallery-8.jpg">Saletta Lounge Luci Viola</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="socCustomImg">Oppure carica un'immagine dal dispositivo</label>
+                <input type="file" id="socCustomImg" accept="image/*" class="form-control" />
+              </div>
+              <div class="form-group">
+                <label for="socEyebrow">Occhiello sulla grafica</label>
+                <input type="text" id="socEyebrow" class="form-control" value="Sala TV · Grande Schermo" />
+              </div>
+              <div class="form-group">
+                <label for="socTitle">Titolo sulla grafica *</label>
+                <input type="text" id="socTitle" class="form-control" value="Le Partite da Noi" required />
+              </div>
+              <div class="form-group">
+                <label for="socSub">Sottotitolo sulla grafica</label>
+                <input type="text" id="socSub" class="form-control" value="4 birre alla spina, cocktail a €5, taglieri a €5 e pinse." />
+              </div>
+              <div class="form-group">
+                <label for="socCaption">Testo del post (Caption + Hashtag) *</label>
+                <textarea id="socCaption" rows="5" class="form-control" required></textarea>
+              </div>
+              <div style="display: flex; gap: 1.25rem; flex-wrap: wrap;">
+                <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9rem;">
+                  <input type="checkbox" id="socPubFb" checked /> Pubblica su Facebook
+                </label>
+                <label style="display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.9rem;">
+                  <input type="checkbox" id="socPubIg" checked /> Pubblica su Instagram
+                </label>
+              </div>
+              <div style="display: flex; gap: 0.65rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Pubblica via API Meta</button>
+                <button type="button" id="socCopyCaptionBtn" class="btn btn-outline btn-sm">Copia Testo</button>
+                <a id="socDownloadImgBtn" download="mercerie-social-post.jpg" class="btn btn-outline btn-sm">Scarica Immagine</a>
+              </div>
+              <div id="socialFeedback"></div>
+            </form>
+          </div>
+
+          <div class="card-box" style="display: flex; flex-direction: column; align-items: center;">
+            <h3 style="font-size: 1.15rem; color: var(--accent-amber); margin-bottom: 1rem;">Anteprima Post (1080×1350)</h3>
+            <canvas id="socialPreviewCanvas" width="1080" height="1350" style="width: 100%; max-width: 380px; height: auto; border-radius: 10px; border: 1px solid var(--border-strong);"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL 5: QR CODE TAVOLI -->
       <div id="panelQr" class="admin-panel">
         <div class="card-box" style="text-align: center; max-width: 520px; margin: 0 auto;">
           <img src="images/logo-mercerie.png" alt="Mercerie Sempione Bistrot" style="width: 140px; margin: 0 auto 0.85rem; padding: 5px; background: #F4EFE6; border-radius: 8px; border: 1.5px solid var(--accent-amber);" />

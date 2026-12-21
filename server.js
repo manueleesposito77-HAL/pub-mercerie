@@ -392,6 +392,72 @@ app.put('/api/admin/menu', requireAdmin, (req, res) => {
   res.json({ saved: true, menu });
 });
 
+// --- API Pubblicazione Social (Meta Graph API) ---
+app.post('/api/admin/social/publish', requireAdmin, async (req, res) => {
+  const { caption, imageDataUrl, publishFb = true, publishIg = true } = req.body;
+  const pageToken = process.env.META_PAGE_TOKEN;
+  const pageId = process.env.META_PAGE_ID;
+  const igUserId = process.env.META_IG_USER_ID;
+
+  if (!pageToken || (!pageId && !igUserId)) {
+    return res.status(400).json({
+      error: 'Chiavi API Meta non ancora configurate sul server (META_PAGE_TOKEN, META_PAGE_ID, META_IG_USER_ID). Puoi comunque scaricare immagine e testo qui sopra.'
+    });
+  }
+
+  if (!caption || !imageDataUrl) {
+    return res.status(400).json({ error: 'Immagine e testo del post sono obbligatori.' });
+  }
+
+  try {
+    // Salva l'immagine su /uploads per ottenere un URL pubblico HTTPS
+    const matches = imageDataUrl.match(/^data:image\/(png|jpeg|jpg);base64,(.+)$/);
+    if (!matches) return res.status(400).json({ error: 'Formato immagine non valido.' });
+
+    const ext = matches[1] === 'png' ? 'png' : 'jpg';
+    const fileName = `social-${Date.now()}.${ext}`;
+    const uploadDir = path.join(__dirname, 'public', 'uploads');
+    fs.mkdirSync(uploadDir, { recursive: true });
+    fs.writeFileSync(path.join(uploadDir, fileName), Buffer.from(matches[2], 'base64'));
+
+    const baseUrl = process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`;
+    const publicImageUrl = `${baseUrl}/uploads/${fileName}`;
+    const results = {};
+
+    if (publishFb && pageId) {
+      const fbRes = await fetch(`https://graph.facebook.com/v21.0/${pageId}/photos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: publicImageUrl, message: caption, access_token: pageToken })
+      });
+      results.facebook = await fbRes.json();
+    }
+
+    if (publishIg && igUserId) {
+      const createRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image_url: publicImageUrl, caption, access_token: pageToken })
+      });
+      const createData = await createRes.json();
+      if (createData.id) {
+        const pubRes = await fetch(`https://graph.facebook.com/v21.0/${igUserId}/media_publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ creation_id: createData.id, access_token: pageToken })
+        });
+        results.instagram = await pubRes.json();
+      } else {
+        results.instagram = createData;
+      }
+    }
+
+    res.json({ published: true, publicImageUrl, results });
+  } catch (err) {
+    res.status(500).json({ error: `Errore pubblicazione Meta: ${err.message}` });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Pub Mercerie server attivo su http://localhost:${PORT}`);
 });

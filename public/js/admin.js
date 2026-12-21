@@ -164,6 +164,7 @@ async function showDashboard() {
 
   await Promise.all([loadBookings(today), loadSettings(), loadAdminMenu(), loadAdminQr()]);
   bindAdminForms();
+  initSocialPublisher();
 }
 
 // --- Prenotazioni ---
@@ -800,4 +801,224 @@ function esc(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+// --- Social Publisher (Anteprima Live 1080x1350 + Pubblicazione API Meta) ---
+function initSocialPublisher() {
+  const form = document.getElementById('socialPublisherForm');
+  const canvas = document.getElementById('socialPreviewCanvas');
+  if (!form || !canvas) return;
+
+  const tplSel = document.getElementById('socTemplate');
+  const bgSel = document.getElementById('socBgPreset');
+  const customInput = document.getElementById('socCustomImg');
+  const eyebrowIn = document.getElementById('socEyebrow');
+  const titleIn = document.getElementById('socTitle');
+  const subIn = document.getElementById('socSub');
+  const captionIn = document.getElementById('socCaption');
+  const dlBtn = document.getElementById('socDownloadImgBtn');
+  const fbBox = document.getElementById('socialFeedback');
+
+  let customImgSrc = null;
+
+  const presets = {
+    partita: {
+      bg: 'images/sala-tv.jpg',
+      eyebrow: 'Sala TV · Grande Schermo',
+      title: 'Le Partite da Noi',
+      sub: '4 birre alla spina, cocktail a €5, taglieri a €5 e pinse.',
+      caption: '⚽ Le partite si guardano insieme da Mercerie — Bistrot Sempione!\nGrande schermo nella nostra Sala TV su parete in pietra, birre alla spina, cocktail a €5, taglieri a €5 a persona e pinse calde.\nVi aspettiamo in Via Maiella 9, Montesacro — arrivate un po\' prima per prendere posto!\n#Montesacro #PiazzaSempione #Roma #PartiteInTV'
+    },
+    cocktail: {
+      bg: 'images/gallery-2.jpg',
+      eyebrow: 'Al Bancone di Mercerie',
+      title: 'Cocktail Base a €5',
+      sub: 'Spritz, Negroni, Boulevardier, Margarita, Whiskey Sour e molto altro.',
+      caption: 'Spritz o Grandi Classici? Da noi tutti i cocktail base a €5 🍹\nAperol, Campari, Hugo, Cynar, Sarti Rosa, Negroni, Negrosky, Boulevardier, Margarita, Whiskey Sour, Amaretto Sour e proposte alla frutta.\nVia Maiella 9, Roma — Aperti tutti i giorni dalle 16:00!\n#MercerieBistrot #Montesacro #CocktailRoma'
+    },
+    aperto: {
+      bg: 'images/hero-bg.jpg',
+      eyebrow: 'Via Maiella 9 · Montesacro',
+      title: 'Siamo Aperti',
+      sub: 'Tutti i giorni dalle 16:00. Lun–Gio e Dom fino alle 24:00, Ven–Sab fino alle 02:00.',
+      caption: 'Siamo aperti 🍸\nMercerie — Bistrot Sempione, in Via Maiella 9 a Montesacro: un cocktail bar in stile inglese dove bere bene e vedere le partite insieme.\nAperti tutti i giorni dalle 16:00!\n#Montesacro #PiazzaSempione #Roma #CocktailBar'
+    },
+    libero: {
+      bg: 'images/gallery-main.jpg',
+      eyebrow: 'Mercerie — Bistrot Sempione',
+      title: 'Stasera da Mercerie',
+      sub: 'Via Maiella 9, Roma · Aperti tutti i giorni dalle 16:00.',
+      caption: 'Vi aspettiamo stasera da Mercerie — Bistrot Sempione in Via Maiella 9, Montesacro! 🍸\n#MercerieBistrot #Montesacro #PiazzaSempione'
+    }
+  };
+
+  captionIn.value = presets.partita.caption;
+
+  const loadImg = (src) =>
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = src;
+    });
+
+  async function renderSocialCanvas() {
+    const ctx = canvas.getContext('2d');
+    const W = 1080;
+    const H = 1350;
+    const bgSrc = customImgSrc || bgSel.value;
+
+    try {
+      const [bgImg, logoImg] = await Promise.all([loadImg(bgSrc), loadImg('images/logo-mercerie.png')]);
+
+      // Cover crop
+      const sr = bgImg.width / bgImg.height;
+      const tr = W / H;
+      let sx = 0, sy = 0, sw = bgImg.width, sh = bgImg.height;
+      if (sr > tr) {
+        sw = bgImg.height * tr;
+        sx = (bgImg.width - sw) / 2;
+      } else {
+        sh = bgImg.width / tr;
+        sy = (bgImg.height - sh) / 2;
+      }
+      ctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, W, H);
+
+      // Gradiente dark bottom + top
+      const gTop = ctx.createLinearGradient(0, 0, 0, 260);
+      gTop.addColorStop(0, 'rgba(18, 18, 18, 0.72)');
+      gTop.addColorStop(1, 'rgba(18, 18, 18, 0)');
+      ctx.fillStyle = gTop;
+      ctx.fillRect(0, 0, W, 260);
+
+      const gBot = ctx.createLinearGradient(0, 560, 0, H);
+      gBot.addColorStop(0, 'rgba(18, 18, 18, 0)');
+      gBot.addColorStop(0.55, 'rgba(18, 18, 18, 0.85)');
+      gBot.addColorStop(1, 'rgba(18, 18, 18, 0.96)');
+      ctx.fillStyle = gBot;
+      ctx.fillRect(0, 560, W, H - 560);
+
+      // Logo badge in alto a sinistra
+      const lw = 160;
+      const lh = Math.round(lw * (logoImg.height / logoImg.width));
+      ctx.fillStyle = '#F4EFE6';
+      ctx.strokeStyle = '#D99B26';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(60, 56, lw + 16, lh + 16, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.drawImage(logoImg, 68, 64, lw, lh);
+
+      // Testi
+      ctx.fillStyle = '#D99B26';
+      ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText((eyebrowIn.value || '').toUpperCase(), 64, 830);
+
+      ctx.fillStyle = '#F4EFE6';
+      ctx.font = '700 68px "Playfair Display", Georgia, serif';
+      let y = drawWrappedCanvasText(ctx, titleIn.value || '', 64, 910, W - 128, 76);
+
+      ctx.fillStyle = '#B8B0A2';
+      ctx.font = '400 32px "Plus Jakarta Sans", sans-serif';
+      drawWrappedCanvasText(ctx, subIn.value || '', 64, y + 16, W - 128, 42);
+
+      // Footer pill
+      ctx.fillStyle = '#6E2626';
+      ctx.strokeStyle = '#D99B26';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(64, H - 120, W - 128, 64, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#F4EFE6';
+      ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+      const foot = 'Mercerie — Bistrot Sempione · Via Maiella 9, Roma';
+      const fw = ctx.measureText(foot).width;
+      ctx.fillText(foot, (W - fw) / 2, H - 80);
+
+      dlBtn.href = canvas.toDataURL('image/jpeg', 0.9);
+    } catch {
+      // ignore load errors
+    }
+  }
+
+  function drawWrappedCanvasText(ctx, text, x, y, maxW, lineH) {
+    const words = text.split(' ');
+    let line = '';
+    for (const w of words) {
+      const test = (line + ' ' + w).trim();
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, y);
+        line = w;
+        y += lineH;
+      } else {
+        line = test;
+      }
+    }
+    if (line) {
+      ctx.fillText(line, x, y);
+      y += lineH;
+    }
+    return y;
+  }
+
+  tplSel.addEventListener('change', () => {
+    const p = presets[tplSel.value];
+    if (!p) return;
+    customImgSrc = null;
+    customInput.value = '';
+    bgSel.value = p.bg;
+    eyebrowIn.value = p.eyebrow;
+    titleIn.value = p.title;
+    subIn.value = p.sub;
+    captionIn.value = p.caption;
+    renderSocialCanvas();
+  });
+
+  customInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      customImgSrc = reader.result;
+      renderSocialCanvas();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  [bgSel, eyebrowIn, titleIn, subIn].forEach((el) => el.addEventListener('input', renderSocialCanvas));
+
+  document.getElementById('socCopyCaptionBtn').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(captionIn.value);
+    fbBox.innerHTML = '<div class="alert alert-success">Testo copiato negli appunti!</div>';
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    fbBox.innerHTML = '';
+    const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const payload = {
+      caption: captionIn.value.trim(),
+      imageDataUrl,
+      publishFb: document.getElementById('socPubFb').checked,
+      publishIg: document.getElementById('socPubIg').checked
+    };
+
+    try {
+      if (authToken === 'static-demo-token') {
+        throw new Error('Su GitHub Pages il sito è statico: puoi scaricare subito immagine e testo qui sopra. Quando attiveremo il server Node.js con il Token Meta di Simone, questo pulsante pubblicherà direttamente su Facebook e Instagram.');
+      }
+      const data = await apiFetch('/api/admin/social/publish', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      fbBox.innerHTML = `<div class="alert alert-success">Pubblicato con successo! Immagine: ${esc(data.publicImageUrl)}</div>`;
+    } catch (err) {
+      fbBox.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+    }
+  });
+
+  renderSocialCanvas();
 }
