@@ -9,6 +9,7 @@
       "format": "Piccola / Media",
       "price": "€3 / €5",
       "description": "Birra chiara a bassa fermentazione, fresca e dissetante.",
+      "allergens": "1, 12",
       "available": true
     },
     {
@@ -20,6 +21,7 @@
       "format": "Piccola / Media",
       "price": "€3 / €6",
       "description": "Corposa e decisa, dal gusto pieno e leggermente maltato.",
+      "allergens": "1, 12",
       "available": true
     },
     {
@@ -31,6 +33,7 @@
       "format": "Piccola / Media",
       "price": "€3 / €6",
       "description": "Luppolata, aromatica con note agrumate e finale equilibrato.",
+      "allergens": "1, 12",
       "available": true
     },
     {
@@ -42,69 +45,160 @@
       "format": "Piccola / Media",
       "price": "€3 / €6",
       "description": "Malto tostato, note di caramello e gusto caldo e avvolgente.",
+      "allergens": "1, 12",
       "available": true
     }
   ],
   "cocktails": [
     {
       "id": "ck-1",
-      "name": "Spritz (tutti a €5)",
+      "name": "Aperol Spritz",
       "category": "Spritz",
-      "ingredients": "Aperol, Campari, Hugo, Cynar, Sarti Rosa, Passoã, Midori.",
-      "aromaProfile": "Tutti gli Spritz a €5",
+      "ingredients": "Aperol, prosecco.",
+      "aromaProfile": "Senza soda · solo prosecco",
       "price": "€5",
       "available": true
     },
     {
       "id": "ck-2",
-      "name": "Negroni & Negrosky",
-      "category": "Grandi Classici",
-      "ingredients": "Gin (Negroni) o Vodka (Negrosky), Bitter, Vermouth Rosso.",
-      "aromaProfile": "Classico · €5",
+      "name": "Campari Spritz",
+      "category": "Spritz",
+      "ingredients": "Campari, prosecco.",
+      "aromaProfile": "Senza soda · solo prosecco",
       "price": "€5",
       "available": true
     },
     {
       "id": "ck-3",
-      "name": "Boulevardier",
-      "category": "Grandi Classici",
-      "ingredients": "Whiskey, Bitter, Vermouth Rosso.",
-      "aromaProfile": "Classico · €5",
+      "name": "Hugo Spritz",
+      "category": "Spritz",
+      "ingredients": "Sciroppo di sambuco, prosecco, menta.",
+      "aromaProfile": "Senza soda · solo prosecco",
       "price": "€5",
       "available": true
     },
     {
       "id": "ck-4",
-      "name": "Margarita & Piña Colada",
-      "category": "Grandi Classici",
-      "ingredients": "Tequila, triple sec e lime (Margarita) / Rum, ananas e cocco (Piña Colada).",
-      "aromaProfile": "Classico · €5",
+      "name": "Cynar Spritz",
+      "category": "Spritz",
+      "ingredients": "Cynar, prosecco.",
+      "aromaProfile": "Senza soda · solo prosecco",
       "price": "€5",
       "available": true
     },
     {
       "id": "ck-5",
-      "name": "Long Island & Japanese Iced Tea",
-      "category": "Grandi Classici",
-      "ingredients": "Vodka, Gin, Rum, Tequila, Triple Sec (o Midori), limone e cola/soda.",
-      "aromaProfile": "Classico · €5",
+      "name": "Sarti Rosa Spritz",
+      "category": "Spritz",
+      "ingredients": "Sarti Rosa, prosecco.",
+      "aromaProfile": "Senza soda · solo prosecco",
       "price": "€5",
       "available": true
     },
     {
       "id": "ck-6",
-      "name": "Whiskey Sour & Amaretto Sour",
-      "category": "Grandi Classici",
-      "ingredients": "Whiskey o Amaretto, succo di limone fresco, sciroppo di zucchero.",
-      "aromaProfile": "Classico · €5",
+      "name": "Passoã Spritz",
+      "category": "Spritz",
+      "ingredients": "Passoã, prosecco.",
+      "aromaProfile": "Senza soda · solo prosecco",
       "price": "€5",
       "available": true
     },
     {
       "id": "ck-7",
+      "name": "Midori Spritz",
+      "category": "Spritz",
+      "ingredients": "Midori, prosecco.",
+      "aromaProfile": "Senza soda · solo prosecco",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-8",
+      "name": "Negroni",
+      "category": "Grandi Classici",
+      "ingredients": "Gin, Campari, vermouth rosso.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-9",
+      "name": "Negrosky",
+      "category": "Grandi Classici",
+      "ingredients": "Vodka, Campari, vermouth rosso.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-10",
+      "name": "Boulevardier",
+      "category": "Grandi Classici",
+      "ingredients": "Bourbon, Campari, vermouth rosso.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-11",
+      "name": "Margarita",
+      "category": "Grandi Classici",
+      "ingredients": "Tequila, triple sec, lime.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-12",
+      "name": "Piña Colada",
+      "category": "Grandi Classici",
+      "ingredients": "Rum bianco, latte di cocco, succo d'ananas.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-13",
+      "name": "Long Island",
+      "category": "Grandi Classici",
+      "ingredients": "Vodka, gin, rum bianco, tequila, triple sec, limone, cola.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-14",
+      "name": "Japanese Iced Tea",
+      "category": "Grandi Classici",
+      "ingredients": "Vodka, gin, rum bianco, tequila, Midori, limone, soda.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-15",
+      "name": "Whiskey Sour",
+      "category": "Grandi Classici",
+      "ingredients": "Bourbon, limone, zucchero.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-16",
+      "name": "Amaretto Sour",
+      "category": "Grandi Classici",
+      "ingredients": "Amaretto, limone, zucchero.",
+      "aromaProfile": "Classico · €5",
+      "price": "€5",
+      "available": true
+    },
+    {
+      "id": "ck-17",
       "name": "Cocktail Personalizzati alla Frutta",
       "category": "Alcolici & Analcolici",
-      "ingredients": "Proposte personalizzate alla frutta, sia alcoliche che analcoliche. Chiedi al banco.",
+      "ingredients": "Personalizzati alla frutta, alcolici e analcolici, fatti su misura. Chiedi al banco.",
       "aromaProfile": "Su richiesta",
       "price": "€5",
       "available": true
@@ -116,6 +210,7 @@
       "name": "Casale Rocchi — Vini alla Mescita (Lazio IGP)",
       "category": "Alla Mescita",
       "description": "Chardonnay (bianco), Cesanese e Syrah (rossi). Bicchiere €2,50 · Bottiglia €10.",
+      "allergens": "12",
       "price": "€2,50 / €10",
       "available": true
     },
@@ -124,6 +219,7 @@
       "name": "Falco Pecchiaiolo Montefalco Grechetto",
       "category": "Bottiglie Bianchi",
       "description": "Benedetti & Grigi — Bianco strutturato e minerale.",
+      "allergens": "12",
       "price": "€25",
       "available": true
     },
@@ -132,6 +228,7 @@
       "name": "Filare 52 Riesling",
       "category": "Bottiglie Bianchi",
       "description": "Manuelina — Fresco, aromatico e sapido.",
+      "allergens": "12",
       "price": "€30",
       "available": true
     },
@@ -140,6 +237,7 @@
       "name": "Gewürztraminer Cantina Aldeno",
       "category": "Bottiglie Bianchi",
       "description": "Intenso, floreale e avvolgente.",
+      "allergens": "12",
       "price": "€30",
       "available": true
     },
@@ -148,6 +246,7 @@
       "name": "Schulthaus Pinot Bianco 2025",
       "category": "Bottiglie Bianchi",
       "description": "St. Michael-Eppan — Elegante, equilibrato e persistente.",
+      "allergens": "12",
       "price": "€35",
       "available": true
     },
@@ -156,6 +255,7 @@
       "name": "Appassimento Domini Veneti",
       "category": "Bottiglie Rossi",
       "description": "Rosso morbido, caldo e fruttato.",
+      "allergens": "12",
       "price": "€25",
       "available": true
     },
@@ -164,6 +264,7 @@
       "name": "Falco Lanario Montefalco DOC",
       "category": "Bottiglie Rossi",
       "description": "Benedetti & Grigi — Rosso intenso e di carattere.",
+      "allergens": "12",
       "price": "€30",
       "available": true
     },
@@ -172,6 +273,7 @@
       "name": "Pinot Noir 2025 St. Michael-Eppan",
       "category": "Bottiglie Rossi",
       "description": "Elegante, frutti di bosco e tannino fine.",
+      "allergens": "12",
       "price": "€35",
       "available": true
     },
@@ -180,6 +282,7 @@
       "name": "Etna Bianco 2024 La Gelsomina",
       "category": "La Vetrina",
       "description": "Selezione dalla nostra vetrina vini.",
+      "allergens": "12",
       "price": "€35",
       "available": true
     },
@@ -188,6 +291,7 @@
       "name": "Franciacorta Brut Ugo Vezzoli",
       "category": "La Vetrina",
       "description": "Bollicina metodo classico dalla nostra vetrina.",
+      "allergens": "12",
       "price": "€35",
       "available": true
     },
@@ -196,6 +300,7 @@
       "name": "Le Volte dell'Ornellaia 2023",
       "category": "La Vetrina",
       "description": "Selezione prestigiosa dalla nostra vetrina.",
+      "allergens": "12",
       "price": "€50",
       "available": true
     },
@@ -204,6 +309,7 @@
       "name": "Testarossa 2022 Pasetti Montepulciano Riserva",
       "category": "La Vetrina",
       "description": "Montepulciano d'Abruzzo Riserva dalla nostra vetrina.",
+      "allergens": "12",
       "price": "€50",
       "available": true
     },
@@ -212,6 +318,7 @@
       "name": "Sancerre Terres de Silex 2023 Hubert Brochard",
       "category": "La Vetrina",
       "description": "Sauvignon Blanc della Loira dalla nostra vetrina.",
+      "allergens": "12",
       "price": "€60",
       "available": true
     },
@@ -220,6 +327,7 @@
       "name": "Tignanello Antinori",
       "category": "La Vetrina",
       "description": "Super Tuscan iconico dalla nostra vetrina.",
+      "allergens": "12",
       "price": "€200",
       "available": true
     }
@@ -261,83 +369,146 @@
   "food": [
     {
       "id": "fd-1",
-      "name": "Tagliere Misto Salumi e Formaggi",
+      "name": "Tagliere misto salumi e formaggi",
       "category": "Taglieri",
-      "description": "Selezione che varia di mese in mese.",
-      "allergens": "Lattosio",
+      "description": "Selezione che varia di mese in mese. Secondo la selezione del momento possono essere presenti anche: 3 (uova), 8 (frutta a guscio), 10 (senape).",
+      "allergens": "1, 7",
       "price": "€5 a persona",
       "available": true
     },
     {
       "id": "fd-2",
-      "name": "Tagliere Solo Salumi o Solo Formaggi",
+      "name": "Tagliere solo salumi",
       "category": "Taglieri",
-      "description": "Porzione più abbondante con solo salumi o solo formaggi.",
-      "allergens": "Lattosio (se formaggi)",
+      "description": "Porzione più abbondante. Secondo la selezione possono essere presenti anche: 3 (uova), 7 (latte), 10 (senape).",
+      "allergens": "1",
       "price": "€5 a persona",
       "available": true
     },
     {
       "id": "fd-3",
-      "name": "Pinsa Marinara",
-      "category": "Pinse",
-      "description": "Base croccante con pomodoro, aglio e origano.",
-      "allergens": "Glutine",
-      "price": "€6",
+      "name": "Tagliere solo formaggi",
+      "category": "Taglieri",
+      "description": "Porzione più abbondante.",
+      "allergens": "7",
+      "price": "€5 a persona",
       "available": true
     },
     {
       "id": "fd-4",
-      "name": "Pinsa Margherita",
+      "name": "Pinsa Marinara",
       "category": "Pinse",
-      "description": "Pomodoro, mozzarella e basilico.",
-      "allergens": "Glutine, Lattosio",
-      "price": "€7",
+      "description": "Base pinsa: contiene 1 (glutine) e 6 (soia); può contenere tracce di 10 (senape).",
+      "allergens": "1, 6",
+      "price": "€6",
       "available": true
     },
     {
       "id": "fd-5",
-      "name": "Pinsa Marinara con Pomodori Secchi",
+      "name": "Pinsa Marinara con pomodori secchi",
       "category": "Pinse",
-      "description": "Pomodoro, pomodori secchi e origano.",
-      "allergens": "Glutine",
+      "description": "Base pinsa: contiene 1 (glutine) e 6 (soia); può contenere tracce di 10 (senape).",
+      "allergens": "1, 6",
       "price": "€7",
       "available": true
     },
     {
       "id": "fd-6",
-      "name": "Pinse Speciali",
+      "name": "Pinsa Margherita",
       "category": "Pinse",
-      "description": "A scelta tra: Patate e salsiccia, Boscaiola, Diavola, Fiori di zucca mozzarella e alici, Contadina (pomodori secchi, melanzane sott'olio e mix di verdure).",
-      "allergens": "Glutine, Lattosio, Pesce (alici)",
-      "price": "€8",
+      "description": "Base pinsa: contiene 1 (glutine) e 6 (soia); può contenere tracce di 10 (senape).",
+      "allergens": "1, 6, 7",
+      "price": "€7",
       "available": true
     },
     {
       "id": "fd-7",
-      "name": "Pinsa Margherita con Bufala",
+      "name": "Pinsa Patate e salsiccia",
       "category": "Pinse",
-      "description": "Pomodoro e mozzarella di bufala.",
-      "allergens": "Glutine, Lattosio",
-      "price": "€9",
+      "description": "Base pinsa: contiene 1 (glutine) e 6 (soia); può contenere tracce di 10 (senape).",
+      "allergens": "1, 6, 7",
+      "price": "€8",
       "available": true
     },
     {
       "id": "fd-8",
-      "name": "Patatine Fritte",
-      "category": "Fritti",
-      "description": "Porzione di patatine fritte dorate e croccanti.",
-      "allergens": "Nessuno",
-      "price": "€3",
+      "name": "Pinsa Boscaiola",
+      "category": "Pinse",
+      "description": "Base pinsa: contiene 1 (glutine) e 6 (soia); può contenere tracce di 10 (senape).",
+      "allergens": "1, 6, 7",
+      "price": "€8",
       "available": true
     },
     {
       "id": "fd-9",
-      "name": "Mix di Verdure Fritte",
+      "name": "Pinsa Diavola",
+      "category": "Pinse",
+      "description": "Base pinsa: contiene 1 (glutine) e 6 (soia); può contenere tracce di 10 (senape).",
+      "allergens": "1, 6, 7",
+      "price": "€8",
+      "available": true
+    },
+    {
+      "id": "fd-10",
+      "name": "Pinsa Fiori di zucca, mozzarella e alici",
+      "category": "Pinse",
+      "description": "Base pinsa: contiene 1 (glutine) e 6 (soia); può contenere tracce di 10 (senape).",
+      "allergens": "1, 4, 6, 7",
+      "price": "€8",
+      "available": true
+    },
+    {
+      "id": "fd-11",
+      "name": "Pinsa Contadina",
+      "category": "Pinse",
+      "description": "Pomodori secchi, melanzane sott'olio e mix di verdure. Base pinsa: contiene 1 (glutine) e 6 (soia); può contenere tracce di 10 (senape).",
+      "allergens": "1, 6",
+      "price": "€8",
+      "available": true
+    },
+    {
+      "id": "fd-12",
+      "name": "Pinsa Margherita con bufala",
+      "category": "Pinse",
+      "description": "Base pinsa: contiene 1 (glutine) e 6 (soia); può contenere tracce di 10 (senape).",
+      "allergens": "1, 6, 7",
+      "price": "€9",
+      "available": true
+    },
+    {
+      "id": "fd-13",
+      "name": "Patatine fritte / Potato Dippers",
       "category": "Fritti",
-      "description": "Verdure di stagione pastellate e fritte al momento.",
-      "allergens": "Glutine",
+      "description": "*Possibile contaminazione incrociata da frittura.",
+      "allergens": "Nessuno in evidenza in etichetta*",
       "price": "€3",
+      "available": true
+    },
+    {
+      "id": "fd-14",
+      "name": "Mix di verdure pastellate",
+      "category": "Fritti",
+      "description": "Può contenere tracce di: 2, 3, 4, 6, 7, 9, 10, 14.",
+      "allergens": "1",
+      "price": "€3",
+      "available": true
+    },
+    {
+      "id": "fd-15",
+      "name": "Olive all'ascolana (6 pezzi)",
+      "category": "Fritti",
+      "description": "Può contenere tracce di: 2, 4, 6, 10, 14.",
+      "allergens": "1, 3, 7, 9",
+      "price": "€3,50",
+      "available": true
+    },
+    {
+      "id": "fd-16",
+      "name": "Supplì amatriciana",
+      "category": "Fritti",
+      "description": "Allergeni da confermare dalla confezione prima di indicare i numeri.",
+      "allergens": "Da confermare",
+      "price": "€1,50 al pezzo",
       "available": true
     }
   ]

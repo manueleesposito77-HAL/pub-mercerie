@@ -17,7 +17,7 @@
 
 ## Architettura e Stack Tecnologico
 - **Backend (Locale / Produzione Node.js)**: `server.js` (Express, porta `3000`, `npm start`) con persistenza JSON atomica in `data/`:
-  - `data/menu.json`: Prezzario ufficiale da Brief: 4 Birre alla Spina (Heineken, Bulldog, Lagunitas IPA, Moretti La Rossa), Cocktail base tutti a €5 (Spritz, Grandi Classici, Personalizzati alla frutta), Vini alla mescita/bottiglia/La Vetrina (14 voci), Bottigliera (Gin, Vodka, Whisky, Tequila & Mezcal), Food (Taglieri €5/persona, Pinse €6–€9, Patatine €3, Mix verdure fritte €3).
+  - `data/menu.json`: Prezzario ufficiale da Brief (aggiornato 23/12/2026): 4 Birre alla Spina (Heineken, Bulldog, Lagunitas IPA, Moretti La Rossa, allergeni 1, 12), 17 Cocktail tutti a €5 divisi singolarmente con ingredienti (7 Spritz senza soda — solo prosecco, 9 Grandi Classici, Personalizzati alla frutta; Signature ancora da confermare), Vini alla mescita/bottiglia/La Vetrina (14 voci, allergene 12), Bottigliera (Gin, Vodka, Whisky, Tequila & Mezcal), 16 voci Food con allergeni Reg. UE 1169/2011 e legenda in `menu.html` (3 Taglieri €5/persona, 9 Pinse €6–€9, Patatine/Potato Dippers €3, Mix verdure pastellate €3, Olive all'ascolana 6 pz €3,50, Supplì amatriciana €1,50 con allergeni da confermare).
   - `data/bookings.json`: Prenotazioni web e telefoniche (`PM-XXXXXX`).
   - `data/settings.json`: Capienze attuali (`Sala Ingresso: 20`, `Sala Interna: 20`), slot ogni 30 min (`16:00–01:30`, con chiusura prenotazioni 24:00 Lun–Gio/Dom e 02:00 Ven–Sab — ultima prenotazione 01:30), permanenza `3` slot (1h30).
 - **Hosting Statico GitHub Pages (`/docs`)**:
