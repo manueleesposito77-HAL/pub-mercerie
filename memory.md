@@ -1,7 +1,7 @@
 # Memory - PubMercerie
 
 > **PROMEMORIA RICORRENTE (DA SEGNALARE AD OGNI SESSIONE):**
-> Il sito è **live in HTTPS su Tophost** (`https://www.merceriesempione.it`) con SSL valido, redirect `HTTP → HTTPS` e `/index.html → /`, HSTS, SEO tecnica completa (`canonical`, Open Graph `og:image`, Twitter Card, JSON-LD `BarOrPub`/`Menu`/`BreadcrumbList`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `noindex` su `/admin` e `/conferma-prenotazione`), **Google Search Console collegata**, **Google Business Profile configurato (ID `11057784003507867277`, in attesa di verifica del locale)**, banner Cookie Policy e GDPR. Restano solo azioni esterne/titolare: **verifica Google Business Profile + caricamento foto**, **Ragione Sociale / P.IVA nel footer e in `privacy-policy.html`**, cambio password `/admin` e link social definitivi.
+> Il sito è **live in HTTPS su Tophost** (`https://www.merceriesempione.it`) con SSL valido, redirect `HTTP → HTTPS` e `/index.html → /`, HSTS, SEO tecnica completa (`canonical`, Open Graph `og:image`, Twitter Card, JSON-LD `BarOrPub` con `legalName`/`vatID`/`taxID`, `Menu`/`BreadcrumbList`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `noindex` su `/admin` e `/conferma-prenotazione`), **Google Search Console collegata**, **Google Business Profile configurato (ID `11057784003507867277`, in attesa di verifica del locale)**, dati legali **CAROLINA MENGARELLI S.R.L. (P.IVA/C.F. `01400621007`)** nel footer e in `privacy-policy.html`, banner Cookie Policy e GDPR. Restano solo: **verifica Google Business Profile + caricamento foto**, cambio password `/admin` e link social definitivi.
 
 ## Stato Attuale del Progetto
 - **Stato**: Bozza in DEV pubblicata su GitHub Pages, in attesa dei dati definitivi dal titolare.
@@ -50,7 +50,7 @@
     4. Aggiornare i link social nel sito (`index.html`) non appena i nuovi profili IG/FB sono online.
 - **Privacy, GDPR & Cookie Policy (`privacy-policy.html`, `cookie-policy.html`, `js/cookie-consent.js`)**:
   - Banner cookie conforme alle Linee Guida Garante Privacy italiano (pulsanti di pari peso *Rifiuta non necessari* / *Accetta tutti*, *Personalizza*, chiusura `X`, validità 6 mesi, revoca dal footer *Preferenze Cookie*), blocco preventivo dell'iframe Google Maps (`data-consent-src`) con segnaposto e checkbox GDPR obbligatoria nel form prenotazioni.
-  - Restano da completare solo **Ragione Sociale e P.IVA / C.F.** nella sezione 1 di `privacy-policy.html` e nel footer.
+  - Dati legali completi in footer, JSON-LD e sezione 1 di `privacy-policy.html`: **CAROLINA MENGARELLI S.R.L.**, P.IVA / C.F. **`01400621007`**, Via Maiella 9, 00141 Roma (RM).
 - **Documenti per il Titolare**:
   - `QUESTIONARIO_TITOLARE.md` e `QUESTIONARIO_PubMercerie.pdf` pronti da inviare/stampare.
 
