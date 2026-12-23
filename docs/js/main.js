@@ -126,8 +126,9 @@ function initBookingSystem() {
 
   if (!dateInput || !form) return;
 
-  // Imposta data minima e default ad oggi
-  const todayStr = new Date().toISOString().split('T')[0];
+  // Imposta data minima e default ad oggi (ora locale, evita slittamento UTC dopo mezzanotte)
+  const nowLocal = new Date();
+  const todayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
   dateInput.min = todayStr;
   dateInput.value = todayStr;
 
@@ -167,7 +168,13 @@ function initBookingSystem() {
         data = await computeStaticAvailability(dateInput.value, Number(guestsSelect.value), zoneSelect.value);
       }
 
-      slotsContainer.innerHTML = data.slots
+      const visibleSlots = (data.slots || []).filter((slot) => slot && slot.time);
+      if (!visibleSlots.length) {
+        slotsContainer.innerHTML = '<span style="color: var(--text-secondary); font-size: 0.88rem; grid-column: 1 / -1;">Per oggi non ci sono più fasce orarie prenotabili online. Seleziona un altro giorno oppure chiamaci al <a href="tel:+393337442526" style="color: var(--accent-amber);">+39 333 744 2526</a>.</span>';
+        return;
+      }
+
+      slotsContainer.innerHTML = visibleSlots
         .map((slot) => {
           const disabledAttr = slot.available ? '' : 'disabled';
           const subText = slot.available ? `${slot.remaining} posti` : (slot.reason || 'Esaurito');
@@ -591,9 +598,22 @@ async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indi
     }
   }
 
+  const now = new Date();
+  const todayLocal = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const isToday = date === todayLocal;
+
+  const visibleSlots = slots.filter((time) => {
+    if (!isToday) return true;
+    const [hh, mm] = String(time).split(':').map(Number);
+    const slotDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+    if (hh < 6) slotDate.setDate(slotDate.getDate() + 1);
+    return slotDate.getTime() > now.getTime();
+  });
+
   return {
     date,
-    slots: slots.map((time, idx) => {
+    slots: visibleSlots.map((time) => {
+      const idx = slots.indexOf(time);
       if (!isWeekendLate && (time === '23:30' || time === '00:00' || time === '00:30')) {
         return { time, available: false, remaining: 0, reason: 'Chiusura 24:00' };
       }

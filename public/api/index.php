@@ -941,7 +941,21 @@ function pm_get_occupied_window_indices(int $slotIndex, int $totalSlots, int $oc
     return $indices;
 }
 
-function pm_compute_date_availability(string $date, int $guests = 2, string $requestedZone = 'Indifferente'): array {
+function pm_slot_to_timestamp(string $date, string $time): int {
+    $hour = (int)substr($time, 0, 2);
+    $baseDate = $date;
+    // Slot notturni dopo mezzanotte (es. 00:00, 00:30) appartengono alla notte successiva
+    if ($hour < 6) {
+        $next = strtotime($date . ' +1 day');
+        if ($next !== false) {
+            $baseDate = date('Y-m-d', $next);
+        }
+    }
+    $ts = strtotime($baseDate . ' ' . $time . ':00');
+    return $ts !== false ? $ts : 0;
+}
+
+function pm_compute_date_availability(string $date, int $guests = 2, string $requestedZone = 'Indifferente', bool $hidePastSlots = false): array {
     global $SETTINGS_FILE, $BOOKINGS_FILE;
     $settings = pm_read_json($SETTINGS_FILE, []);
     $bookings = pm_read_json($BOOKINGS_FILE, []);
@@ -1009,8 +1023,20 @@ function pm_compute_date_availability(string $date, int $guests = 2, string $req
     }
 
     $result = [];
+    $nowTs = time();
+    $todayIso = date('Y-m-d', $nowTs);
+    $isToday = ($date === $todayIso);
+
     foreach ($slots as $idx => $time) {
         $timeStr = (string)$time;
+
+        // Per il giorno corrente rimuove/nasconde gli orari gia' passati (ora di Roma)
+        if ($hidePastSlots && $isToday) {
+            $slotTs = pm_slot_to_timestamp($date, $timeStr);
+            if ($slotTs > 0 && $slotTs <= $nowTs) {
+                continue;
+            }
+        }
 
         if (!$isWeekendLate && ($timeStr === '23:30' || $timeStr === '00:00' || $timeStr === '00:30')) {
             $result[] = [
@@ -1198,7 +1224,7 @@ if ($method === 'GET' && $route === '/availability') {
     if ($numGuests <= 0) $numGuests = 2;
     $numGuests = max(1, min(20, $numGuests));
 
-    $availability = pm_compute_date_availability($date, $numGuests, $zone);
+    $availability = pm_compute_date_availability($date, $numGuests, $zone, true);
     pm_json_response([
         'date' => $date,
         'guests' => $numGuests,
@@ -1316,7 +1342,7 @@ if ($method === 'POST' && $route === '/bookings') {
         pm_json_response(['error' => 'Numero di persone non valido (1-15).'], 400);
     }
 
-    $availability = pm_compute_date_availability($date, $numGuests, $zone);
+    $availability = pm_compute_date_availability($date, $numGuests, $zone, true);
     $slotInfo = null;
     foreach ($availability as $s) {
         if ($s['time'] === $time) {
@@ -1326,7 +1352,7 @@ if ($method === 'POST' && $route === '/bookings') {
     }
     if ($slotInfo === null || !$slotInfo['available']) {
         pm_json_response([
-            'error' => "Lo slot delle {$time} è esaurito o non disponibile per {$numGuests} persone nella zona selezionata."
+            'error' => "Lo slot delle {$time} è già passato, esaurito o non disponibile per {$numGuests} persone nella zona selezionata."
         ], 409);
     }
 
