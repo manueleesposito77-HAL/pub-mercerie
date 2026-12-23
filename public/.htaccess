@@ -1,0 +1,42 @@
+# ==============================================================================
+# PUB MERCERIE — Regole Apache / Tophost (/htdocs/.htaccess)
+# ==============================================================================
+
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Blocca accesso diretto a .env, .git, file temporanei/backup
+<FilesMatch "(^\.env|\.htaccess|\.tmp$|\.lock$|\.log$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Decommenta queste due righe DOPO aver attivato il certificato SSL su Tophost:
+    # RewriteCond %{HTTPS} !=on
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Passa eventuale header Authorization a PHP (in aggiunta a X-Admin-Token)
+    RewriteCond %{HTTP:Authorization} ^(.*)
+    RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+
+    # Tutte le chiamate /api/* vanno al backend PHP
+    RewriteRule ^api/(.*)$ api/index.php?route=/$1 [QSA,L]
+
+    # URL puliti equivalenti a server.js
+    RewriteRule ^menu/?$ menu.html [L]
+    RewriteRule ^admin/?$ admin.html [L]
+    RewriteRule ^conferma-prenotazione/?$ conferma-prenotazione.html [L]
+</IfModule>

@@ -189,23 +189,7 @@
                   <p>Legno scuro, pareti verde petrolio, 4 spine e la nostra macchina da cucire d'epoca.</p>
                 </div>
               </div>
-              <div class="carousel-slide" data-full="images/gallery-8-full.jpg" role="button" tabindex="0">
-                <img src="images/gallery-8.jpg" alt="Saletta Lounge con luci serali viola, divano e TV" loading="lazy" decoding="async" />
-                <div class="carousel-caption">
-                  <span class="badge" style="margin-bottom: 0.4rem;">Saletta Lounge</span>
-                  <h3>Saletta Lounge &amp; Luci Serali</h3>
-                  <p>Ambiente raccolto con luci viola/blu, ampio divano, TV dedicata e poster musicali.</p>
-                </div>
-              </div>
-              <div class="carousel-slide" data-full="images/saletta-lounge-day-full.jpg" role="button" tabindex="0">
-                <img src="images/saletta-lounge-day.jpg" alt="Saletta Lounge superiore con divano, tavolini e poster vintage" loading="lazy" decoding="async" />
-                <div class="carousel-caption">
-                  <span class="badge" style="margin-bottom: 0.4rem;">Saletta Lounge</span>
-                  <h3>Saletta Lounge — Dettagli &amp; Poster</h3>
-                  <p>Divano comodo per gruppi, tavolini e parete con poster musicali e cinematografici.</p>
-                </div>
-              </div>
-              <div class="carousel-slide" data-full="images/gallery-9.jpg" role="button" tabindex="0">
+            <div class="carousel-slide" data-full="images/gallery-9.jpg" role="button" tabindex="0">
                 <img src="images/gallery-9.jpg" alt="Sala luci blu e tavolini a lume di candela" loading="lazy" decoding="async" />
                 <div class="carousel-caption">
                   <span class="badge" style="margin-bottom: 0.4rem;">Atmosfera Serale</span>
@@ -236,7 +220,6 @@
           <button type="button" class="gallery-item" data-full="images/gallery-2.jpg" aria-label="Ingrandisci Preparazione cocktail"><img src="images/gallery-2.jpg" alt="Preparazione cocktail al bancone" loading="lazy" decoding="async" /></button>
           <button type="button" class="gallery-item" data-full="images/gallery-3.jpg" aria-label="Ingrandisci Servizio e sgabelli con bottoni"><img src="images/gallery-3.jpg" alt="Servizio cocktail e sgabelli artigianali con bottoni" loading="lazy" decoding="async" /></button>
           <button type="button" class="gallery-item" data-full="images/gallery-7.jpg" aria-label="Ingrandisci Vetrinetta vini e distillati"><img src="images/gallery-7.jpg" alt="Vetrinetta retroilluminata con vini e distillati" loading="lazy" decoding="async" /></button>
-          <button type="button" class="gallery-item" data-full="images/gallery-8-full.jpg" aria-label="Ingrandisci Saletta Lounge luci viola"><img src="images/gallery-8.jpg" alt="Saletta lounge con luci serali viola, divano, TV e poster" loading="lazy" decoding="async" /></button>
           <button type="button" class="gallery-item" data-full="images/gallery-9.jpg" aria-label="Ingrandisci Sala luci blu"><img src="images/gallery-9.jpg" alt="Sala con luci blu e tavolini a lume di candela" loading="lazy" decoding="async" /></button>
         </div>
       </div>
@@ -331,7 +314,6 @@
                 <option value="Indifferente">Indifferente (Massima disponibilità)</option>
                 <option value="Sala Ingresso">Sala Ingresso (Sala TV &amp; Partite)</option>
                 <option value="Sala Interna">Sala Interna (Tavoli, Bancone &amp; TV)</option>
-                <option value="Sala Primo Piano">Sala Primo Piano (Saletta Lounge)</option>
               </select>
             </div>
 
@@ -346,27 +328,43 @@
             <div class="form-grid form-grid-2" style="margin-top: 1rem;">
               <div class="form-group">
                 <label for="bookFirstName">Nome *</label>
-                <input type="text" id="bookFirstName" class="form-control" placeholder="Mario" required />
+                <input type="text" id="bookFirstName" class="form-control" placeholder="Mario" minlength="2" maxlength="50" autocomplete="given-name" required />
               </div>
               <div class="form-group">
                 <label for="bookLastName">Cognome *</label>
-                <input type="text" id="bookLastName" class="form-control" placeholder="Rossi" required />
+                <input type="text" id="bookLastName" class="form-control" placeholder="Rossi" minlength="2" maxlength="50" autocomplete="family-name" required />
               </div>
             </div>
 
-            <div class="form-group" style="margin-top: 1rem;">
-              <label for="bookPhone">Telefono / WhatsApp *</label>
-              <input type="tel" id="bookPhone" class="form-control" placeholder="+39 333 1234567" required />
+            <div class="form-grid form-grid-2" style="margin-top: 1rem;">
+              <div class="form-group">
+                <label for="bookPhone">Telefono / WhatsApp *</label>
+                <input type="tel" id="bookPhone" class="form-control" placeholder="+39 333 1234567" maxlength="22" autocomplete="tel" required />
+              </div>
+              <div class="form-group">
+                <label for="bookEmail">Email (per conferma) *</label>
+                <input type="email" id="bookEmail" class="form-control" placeholder="mario.rossi@email.it" maxlength="120" autocomplete="email" required />
+              </div>
             </div>
 
             <div class="form-group" style="margin-top: 1rem;">
               <label for="bookNotes">Note o Intolleranze (opzionale)</label>
-              <textarea id="bookNotes" rows="2" class="form-control" placeholder="Allergie, compleanno, preferenze tavolo..."></textarea>
+              <textarea id="bookNotes" rows="2" class="form-control" maxlength="300" placeholder="Allergie, compleanno, preferenze tavolo... (senza link o email)"></textarea>
             </div>
 
+            <!-- Campo honeypot anti-bot: deve restare vuoto -->
+            <div style="position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;" aria-hidden="true">
+              <label for="bookWebsite">Lascia vuoto questo campo</label>
+              <input type="text" id="bookWebsite" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+            <input type="hidden" id="bookFormToken" value="" />
+
             <button type="submit" id="bookSubmitBtn" class="btn btn-primary" style="width: 100%; margin-top: 1.25rem;">
-              Conferma Prenotazione
+              Invia Richiesta di Prenotazione
             </button>
+            <p style="margin-top: 0.65rem; font-size: 0.8rem; color: var(--accent-amber); text-align: center;">
+              La prenotazione <strong>non viene attivata</strong> finché non clicchi il link che riceverai via email (valido 20 minuti). Non inserire link esterni nelle note.
+            </p>
 
             <div id="bookingFeedback" aria-live="polite"></div>
           </form>

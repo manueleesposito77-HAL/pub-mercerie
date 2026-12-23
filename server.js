@@ -79,7 +79,7 @@ function computeDateAvailability(date, guests = 2, requestedZone = 'Indifferente
   const bookings = readJSON(BOOKINGS_FILE, []);
   const slots = settings.slots || [];
   const occupancyCount = settings.occupancySlotsCount || 3;
-  const zoneCapacities = settings.zoneCapacities || { 'Sala Ingresso': 20, 'Sala Interna': 20, 'Sala Primo Piano': 16 };
+  const zoneCapacities = settings.zoneCapacities || { 'Sala Ingresso': 20, 'Sala Interna': 20 };
   const totalCapacity = Object.values(zoneCapacities).reduce((a, b) => a + b, 0);
 
   const dayOfWeek = new Date(`${date}T12:00:00`).getDay();

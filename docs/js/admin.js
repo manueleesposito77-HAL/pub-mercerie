@@ -60,6 +60,7 @@ async function apiFetch(url, options = {}) {
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${authToken}`,
+      'X-Admin-Token': authToken,
       ...(options.headers || {})
     }
   });
@@ -195,12 +196,12 @@ async function loadBookings(date = '') {
       <td>${b.guests}</td>
       <td>${esc(b.zone)}</td>
       <td>${esc(b.firstName)} ${esc(b.lastName || '')}${b.notes ? `<br><small style="color:var(--text-muted)">${esc(b.notes)}</small>` : ''}</td>
-      <td><a href="tel:${esc(b.phone)}" style="color: var(--accent-amber);">${esc(b.phone)}</a></td>
+      <td><a href="tel:${esc(String(b.phone || '').replace(/[^+\d]/g, ''))}" style="color: var(--accent-amber);">${esc(b.phone)}</a>${b.email ? `<br><small style="color:var(--text-muted)">${esc(b.email)}</small>` : ''}</td>
       <td><span class="badge">${b.source === 'phone' ? 'Telefono' : 'Web'}</span></td>
-      <td><span class="badge ${b.status === 'cancelled' ? 'badge-bordeaux' : ''}">${b.status === 'confirmed' ? 'Confermata' : 'Annullata'}</span></td>
+      <td><span class="badge ${b.status === 'cancelled' ? 'badge-bordeaux' : ''}">${b.status === 'confirmed' ? 'Confermata' : (b.status === 'pending_verification' ? 'In attesa email' : 'Annullata')}</span></td>
       <td>
         <div style="display:flex; gap:0.35rem;">
-          <button class="btn btn-outline btn-sm" onclick="toggleBookingStatus('${esc(b.id)}', '${b.status}')">${b.status === 'confirmed' ? 'Annulla' : 'Ripristina'}</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleBookingStatus('${esc(b.id)}', '${b.status}')">${b.status === 'confirmed' ? 'Annulla' : (b.status === 'pending_verification' ? 'Conferma' : 'Ripristina')}</button>
           <button class="btn btn-bordeaux btn-sm" onclick="deleteBooking('${esc(b.id)}')">Elimina</button>
         </div>
       </td>
@@ -278,7 +279,6 @@ async function loadSettings() {
   const caps = settings.zoneCapacities || {};
   document.getElementById('capInterno').value = caps['Sala Ingresso'] ?? 20;
   document.getElementById('capBancone').value = caps['Sala Interna'] ?? 20;
-  document.getElementById('capDehors').value = caps['Sala Primo Piano'] ?? 16;
 
   const list = document.getElementById('activeBlocksList');
   const dates = (settings.blockedDates || []).map((d) => ({ type: 'date', ...d }));
@@ -678,8 +678,7 @@ function bindAdminForms() {
       body: JSON.stringify({
         zoneCapacities: {
           'Sala Ingresso': Number(document.getElementById('capInterno').value),
-          'Sala Interna': Number(document.getElementById('capBancone').value),
-          'Sala Primo Piano': Number(document.getElementById('capDehors').value)
+          'Sala Interna': Number(document.getElementById('capBancone').value)
         }
       })
     });

@@ -1,5 +1,11 @@
 node_modules/
 .env
+public/api/config.php
+public/data/bookings.json
+public/data/admin_auth.json
+public/data/rate_limit.json
+public/uploads/
 *.tmp
+*.lock
 .DS_Store
 Thumbs.db

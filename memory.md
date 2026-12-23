@@ -23,6 +23,11 @@
 - **Hosting Statico GitHub Pages (`/docs`)**:
   - Cartella `docs/` sincronizzata con `public/` (con `.nojekyll` e percorsi relativi).
   - Fallback automatico lato client (`main.js`, `menu.js`, `admin.js`) su `data/menu.json`, `data/settings.json` e `localStorage` quando `/api/*` non è disponibile.
+- **Backend PHP per Hosting Apache/Tophost (`public/api/`)**:
+  - `public/api/index.php` replica tutte le rotte `/api/*` di `server.js` (PHP 7.4+/8.x, zero dipendenze, salvataggio JSON atomico con `flock`, `admin_auth.json` separato con `password_hash`, supporto `X-Admin-Token` per Tophost, Meta Graph API v21.0, QR Code dataUrl, notifica email prenotazioni verso `prenotazioni@merceriesempione.it` via `mail()` PHP nativa su Tophost / SMTP opzionale).
+  - **Protezioni anti-phishing / anti-spam / anti-abuse & Double Opt-In attive**: `formToken` HMAC **monouso** `GET /api/booking-token` (tempo minimo 2s, scadenza 2h, anti-replay), **Double Opt-In via email** (campo `email` obbligatorio, stato iniziale `pending_verification` scadenza 20 min, pagina `conferma-prenotazione.html` + `POST /api/bookings/verify` anti-scanner, email cliente con pulsante di attivazione + notifica a `prenotazioni@merceriesempione.it` solo dopo il click), honeypot invisibile `website`, verifica `Origin`/`Referer`, rate limiting per IP e per email in `data/rate_limit.json` (max 5 prenotazioni/15m, max 3 richieste/ora per email, max 8 login errati/15m), blocco link/shortener/email/HTML in nome/cognome/telefono/note e banner antifrode nelle email.
+  - **DNS anti-spoofing configurato su Tophost (2026-12-23)**: SPF `v=spf1 include:_spf.th.seeweb.it ~all` e DMARC `_dmarc` `v=DMARC1; p=quarantine; rua=mailto:info@merceriesempione.it; adkim=r; aspf=r; pct=100` attivi e propagati.
+  - `public/.htaccess`, `public/api/.htaccess`, `public/data/.htaccess` e `public/api/config.example.php` (da copiare sul server come `api/config.php`).
 
 ## Funzionalità & Design Implementati
 - **Identità Visiva & CSS (`public/css/styles.css`)**:
@@ -35,7 +40,7 @@
 - **Mappa & GPS (`public/index.html`)**:
   - Coordinate GPS `41.9351° N, 12.5343° E` (Via Maiella 9, 00141 Roma), iframe Google Maps, pulsanti rapidi Google Maps / Apple Maps / Copia GPS, e JSON-LD `BarOrPub` + `GeoCoordinates`.
 - **Dashboard Admin (`public/admin.html` + `public/js/admin.js`)**:
-  - Login protetto, tabella prenotazioni ordinabile (`makeTableSortable('#bookingsTable')`), prenotazioni telefoniche manuali, blocchi date/orari, capienze per zona (`Sala Ingresso (Sala TV & Partite)`, `Sala Interna (Tavoli, Bancone & TV)`, `Sala Primo Piano (Saletta Lounge)`), editor menu con form dinamici per sezione, modifica voci, upload/rimozione foto (`88×88px`), generatore/stampa QR Code con logo al centro, **Social Publisher** (anteprima `1080×1350`, upload foto, download/copia e pubblicazione API Meta) e tab **Sicurezza** (cambio password con hash SHA-256).
+  - Login protetto, tabella prenotazioni ordinabile (`makeTableSortable('#bookingsTable')`), prenotazioni telefoniche manuali, blocchi date/orari, capienze per zona (`Sala Ingresso (Sala TV & Partite)`, `Sala Interna (Tavoli, Bancone & TV)` — Saletta Lounge / Sala Primo Piano rimossa in quanto riservata), editor menu con form dinamici per sezione, modifica voci, upload/rimozione foto (`88×88px`), generatore/stampa QR Code con logo al centro, **Social Publisher** (anteprima `1080×1350`, upload foto, download/copia e pubblicazione API Meta) e tab **Sicurezza** (cambio password con hash SHA-256).
 - **Social Kit & Integrazione Meta (Instagram & Facebook)**:
   - **Materiale grafico pronto** in `Materiale Grafico\Social Kit\`: `01_Profilo_IG_FB_1080x1080.png`, `02_Copertina_Facebook_1640x624.jpg`, 5 copertine Highlight IG (`03..07_Highlight_*.png`), 3 post 4:5 (`08..10_Post_*.jpg`) e `LEGGIMI_TESTI_SOCIAL.txt`.
   - **Cosa serve da Simone per creare i canali e attivare la pubblicazione automatica da `/admin`**:

@@ -131,6 +131,23 @@ function initBookingSystem() {
   dateInput.min = todayStr;
   dateInput.value = todayStr;
 
+  const formTokenInput = document.getElementById('bookFormToken');
+  const honeypotInput = document.getElementById('bookWebsite');
+
+  async function refreshFormToken() {
+    if (!formTokenInput) return;
+    try {
+      const res = await fetch('/api/booking-token', { cache: 'no-store' });
+      if (res.ok) {
+        const tData = await res.json();
+        formTokenInput.value = tData.formToken || '';
+      }
+    } catch {
+      // Fallback statico: nessun token disponibile
+    }
+  }
+  refreshFormToken();
+
   async function refreshSlots() {
     timeInput.value = '';
     slotsContainer.innerHTML = '<span style="color: var(--text-secondary); font-size: 0.85rem;">Verifica disponibilità...</span>';
@@ -197,11 +214,25 @@ function initBookingSystem() {
       firstName: document.getElementById('bookFirstName').value.trim(),
       lastName: document.getElementById('bookLastName').value.trim(),
       phone: document.getElementById('bookPhone').value.trim(),
-      notes: document.getElementById('bookNotes').value.trim()
+      email: (document.getElementById('bookEmail')?.value || '').trim().toLowerCase(),
+      notes: document.getElementById('bookNotes').value.trim(),
+      website: honeypotInput ? honeypotInput.value : '',
+      formToken: formTokenInput ? formTokenInput.value : ''
     };
 
-    if (!payload.firstName || !payload.lastName || !payload.phone) {
-      feedback.innerHTML = '<div class="alert alert-error">Inserisci nome, cognome e numero di telefono/WhatsApp.</div>';
+    if (!payload.firstName || !payload.lastName || !payload.phone || !payload.email) {
+      feedback.innerHTML = '<div class="alert alert-error">Inserisci nome, cognome, telefono/WhatsApp e un indirizzo email valido.</div>';
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+      feedback.innerHTML = '<div class="alert alert-error">Inserisci un indirizzo email valido per ricevere il link di attivazione.</div>';
+      return;
+    }
+
+    const suspiciousRe = /(https?:\/\/|www\.|ftp:|javascript:|<|>|bit\.ly|tinyurl\.com|t\.me|cutt\.ly|wa\.me|[^\s@]+@[^\s@]+\.[^\s@]+)/i;
+    if (suspiciousRe.test(payload.firstName) || suspiciousRe.test(payload.lastName) || suspiciousRe.test(payload.phone) || suspiciousRe.test(payload.notes)) {
+      feedback.innerHTML = '<div class="alert alert-error">Per motivi di sicurezza anti-phishing non è consentito inserire link, email o codice HTML nella prenotazione.</div>';
       return;
     }
 
@@ -226,23 +257,34 @@ function initBookingSystem() {
         throw new Error(errData.error || 'Impossibile completare la prenotazione.');
       }
 
-      feedback.innerHTML = `
-        <div class="alert alert-success">
-          <strong>Prenotazione confermata!</strong> Codice: <strong>${escapeHtml(data.booking.id)}</strong><br/>
-          Ti aspettiamo il ${escapeHtml(data.booking.date)} alle ${escapeHtml(data.booking.time)} per ${data.booking.guests} persone (${escapeHtml(data.booking.zone)}).
-        </div>
-      `;
+      if (data.requiresVerification) {
+        feedback.innerHTML = `
+          <div class="alert" style="background: rgba(217, 155, 38, 0.14); border: 1px solid var(--accent-amber); color: var(--text-primary);">
+            <strong style="color: var(--accent-amber);">Richiesta ricevuta — Prenotazione NON ancora attiva!</strong><br/>
+            Codice richiesta: <strong>${escapeHtml(data.booking.id)}</strong><br/>
+            La prenotazione <strong>non viene attivata se non clicchi il link</strong> che ti abbiamo appena inviato a <strong>${escapeHtml(payload.email)}</strong> (valido <strong>${data.expiresInMinutes || 20} minuti</strong>).<br/>
+            <span style="font-size: 0.85rem; color: var(--text-secondary);">Se non trovi l'email entro un minuto, controlla la cartella <em>Spam</em> o <em>Promozioni</em>.</span>
+          </div>
+        `;
+      } else {
+        feedback.innerHTML = `
+          <div class="alert alert-success">
+            <strong>Prenotazione confermata!</strong> Codice: <strong>${escapeHtml(data.booking.id)}</strong><br/>
+            Ti aspettiamo il ${escapeHtml(data.booking.date)} alle ${escapeHtml(data.booking.time)} per ${data.booking.guests} persone (${escapeHtml(data.booking.zone)}).
+          </div>
+        `;
+      }
       form.reset();
       dateInput.value = payload.date;
       guestsSelect.value = String(payload.guests);
       zoneSelect.value = payload.zone;
-      await refreshSlots();
+      await Promise.all([refreshSlots(), refreshFormToken()]);
     } catch (err) {
       feedback.innerHTML = `<div class="alert alert-error">${escapeHtml(err.message)}</div>`;
-      await refreshSlots();
+      await Promise.all([refreshSlots(), refreshFormToken()]);
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Conferma Prenotazione';
+      submitBtn.textContent = 'Invia Richiesta di Prenotazione';
     }
   });
 }
@@ -526,7 +568,7 @@ async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indi
   const bookings = JSON.parse(localStorage.getItem('pm_bookings') || '[]');
   const slots = settings.slots || [];
   const occupancyCount = settings.occupancySlotsCount || 3;
-  const zoneCapacities = settings.zoneCapacities || { 'Sala Ingresso': 20, 'Sala Interna': 20, 'Sala Primo Piano': 16 };
+  const zoneCapacities = settings.zoneCapacities || { 'Sala Ingresso': 20, 'Sala Interna': 20 };
   const totalCapacity = Object.values(zoneCapacities).reduce((a, b) => a + b, 0);
 
   const dayOfWeek = new Date(`${date}T12:00:00`).getDay();

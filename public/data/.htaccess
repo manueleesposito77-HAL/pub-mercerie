@@ -1,0 +1,10 @@
+# Blocca accesso diretto via HTTP ai file sensibili (prenotazioni, hash admin, rate limit, lock/tmp)
+<FilesMatch "^(bookings\.json|admin_auth\.json|rate_limit\.json|.*\.(tmp|lock))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
