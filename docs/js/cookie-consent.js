@@ -98,8 +98,9 @@
         <div class="cookie-banner-copy">
           <h3 class="cookie-banner-title" id="cookieBannerTitle">Rispetto della privacy e gestione cookie</h3>
           <p>
-            Usiamo solo strumenti tecnici necessari (nessun analytics o profilazione pubblicitaria).
-            Con il tuo consenso attiviamo anche la mappa interattiva di Google Maps.
+            <strong>Noi rispettiamo la tua privacy.</strong> I dati che inserirai in questo sito non saranno ceduti a terzi,
+            ma saranno usati unicamente per lo scopo per cui vengono richiesti (es. prenotazione tavoli).
+            Usiamo solo strumenti tecnici necessari e, con il tuo consenso, la mappa interattiva di Google Maps.
             Leggi la <a href="cookie-policy.html">Cookie Policy</a> e l'<a href="privacy-policy.html">Informativa Privacy (GDPR)</a>.
           </p>
         </div>
