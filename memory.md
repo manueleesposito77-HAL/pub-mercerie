@@ -48,6 +48,9 @@
     2. Su `developers.facebook.com` creare App Business → da Graph API Explorer generare Token Pagina esteso (60 gg) con permessi `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`.
     3. Configurare sul server Node.js (`server.js` → `POST /api/admin/social/publish`) le variabili d'ambiente segrete: `META_PAGE_TOKEN`, `META_PAGE_ID`, `META_IG_USER_ID`, `PUBLIC_BASE_URL` (mai esporre il token nel frontend statico!).
     4. Aggiornare i link social nel sito (`index.html`) non appena i nuovi profili IG/FB sono online.
+- **Privacy, GDPR & Cookie Policy (`privacy-policy.html`, `cookie-policy.html`, `js/cookie-consent.js`)**:
+  - Banner cookie conforme alle Linee Guida Garante Privacy italiano (pulsanti di pari peso *Rifiuta non necessari* / *Accetta tutti*, *Personalizza*, chiusura `X`, validità 6 mesi, revoca dal footer *Preferenze Cookie*), blocco preventivo dell'iframe Google Maps (`data-consent-src`) con segnaposto e checkbox GDPR obbligatoria nel form prenotazioni.
+  - Restano da completare solo **Ragione Sociale e P.IVA / C.F.** nella sezione 1 di `privacy-policy.html` e nel footer.
 - **Documenti per il Titolare**:
   - `QUESTIONARIO_TITOLARE.md` e `QUESTIONARIO_PubMercerie.pdf` pronti da inviare/stampare.
 

@@ -38,7 +38,7 @@
   <link rel="icon" type="image/png" href="images/logo-icon.png" />
   <link rel="apple-touch-icon" href="images/logo-icon.png" />
   <link rel="manifest" href="site.webmanifest" />
-  <link rel="stylesheet" href="css/styles.css?v=20261221f" />
+  <link rel="stylesheet" href="css/styles.css?v=20261223c" />
   <link rel="preload" as="image" href="images/hero-bg.jpg" fetchpriority="high" />
   <script type="application/ld+json">
   {
@@ -424,7 +424,12 @@
             </div>
             <input type="hidden" id="bookFormToken" value="" />
 
-            <button type="submit" id="bookSubmitBtn" class="btn btn-primary" style="width: 100%; margin-top: 1.25rem;">
+            <label class="gdpr-check-label" for="bookGdprConsent">
+              <input type="checkbox" id="bookGdprConsent" required />
+              <span>Ho letto l'<a href="privacy-policy.html" target="_blank" rel="noopener">Informativa Privacy (GDPR)</a> e acconsento al trattamento dei dati per la gestione della prenotazione.</span>
+            </label>
+
+            <button type="submit" id="bookSubmitBtn" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
               Invia Richiesta di Prenotazione
             </button>
             <p style="margin-top: 0.65rem; font-size: 0.8rem; color: var(--accent-amber); text-align: center;">
@@ -484,12 +489,28 @@
           </div>
 
           <div>
+            <div class="map-consent-placeholder" id="mapConsentPlaceholder">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="color: var(--accent-amber);">
+                <path d="M12 21s7-5.686 7-11a7 7 0 1 0-14 0c0 5.314 7 11 7 11Z" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              <h4>Mappa interattiva Google Maps</h4>
+              <p>
+                Per rispettare la tua privacy la mappa esterna di Google viene caricata solo con il tuo consenso.
+                Puoi consultare la <a href="cookie-policy.html" style="color: var(--accent-amber); text-decoration: underline;">Cookie Policy</a>.
+              </p>
+              <div class="map-consent-actions">
+                <button type="button" class="btn btn-primary btn-sm js-load-map-once">Carica Mappa</button>
+                <a href="https://www.google.com/maps/search/?api=1&query=41.9351,12.5343" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Apri su Google Maps</a>
+              </div>
+            </div>
             <iframe
               class="map-frame"
+              style="display: none;"
               title="Mappa Pub Mercerie Via Maiella 9 Roma (41.9351, 12.5343)"
               loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
-              src="https://www.google.com/maps?q=41.9351,12.5343+(Pub+Mercerie+-+Via+Maiella+9,+Roma)&z=17&output=embed">
+              data-consent-src="https://www.google.com/maps?q=41.9351,12.5343+(Pub+Mercerie+-+Via+Maiella+9,+Roma)&z=17&output=embed">
             </iframe>
           </div>
         </div>
@@ -503,6 +524,13 @@
       <div>
         <strong style="color: var(--text-primary); font-family: var(--font-display); font-size: 1.1rem;">Mercerie — Bistrot Sempione</strong>
         <p>Via Maiella 9, 00141 Roma (Montesacro / Piazza Sempione) · Aperti tutti i giorni dalle 16:00</p>
+        <div class="footer-legal-links">
+          <a href="privacy-policy.html">Privacy Policy (GDPR)</a>
+          <span aria-hidden="true">·</span>
+          <a href="cookie-policy.html">Cookie Policy</a>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="footer-link-btn js-cookie-settings">Preferenze Cookie</button>
+        </div>
       </div>
 
       <div class="qr-mini-box">
@@ -543,5 +571,6 @@
   </div>
 
   <script src="js/main.js?v=20261223b"></script>
+  <script src="js/cookie-consent.js?v=20261223a"></script>
 </body>
 </html>
