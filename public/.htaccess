@@ -8,6 +8,7 @@ Options -Indexes
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on'"
 </IfModule>
 
 # Blocca accesso diretto a .env, .git, file temporanei/backup
@@ -24,13 +25,14 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Rimuove /index.html dalla URL della home (redirect 301 pulito a /)
-    RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
-    RewriteRule ^index\.html$ / [R=301,L]
+    # Forza HTTPS canonico (compatibile con proxy tramite X-Forwarded-Proto)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://www.merceriesempione.it%{REQUEST_URI} [R=301,L]
 
-    # Decommenta queste due righe DOPO aver attivato il certificato SSL su Tophost:
-    # RewriteCond %{HTTPS} !=on
-    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    # Rimuove /index.html dalla URL della home (redirect 301 pulito a https://www.merceriesempione.it/)
+    RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+    RewriteRule ^index\.html$ https://www.merceriesempione.it/ [R=301,L]
 
     # Passa eventuale header Authorization a PHP (in aggiunta a X-Admin-Token)
     RewriteCond %{HTTP:Authorization} ^(.*)
