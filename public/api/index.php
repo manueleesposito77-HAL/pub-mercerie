@@ -1029,12 +1029,22 @@ function pm_compute_date_availability(string $date, int $guests = 2, string $req
 
     foreach ($slots as $idx => $time) {
         $timeStr = (string)$time;
+        $slotHour = (int)substr($timeStr, 0, 2);
 
-        // Per il giorno corrente rimuove/nasconde gli orari gia' passati (ora di Roma)
-        if ($hidePastSlots && $isToday) {
-            $slotTs = pm_slot_to_timestamp($date, $timeStr);
-            if ($slotTs > 0 && $slotTs <= $nowTs) {
+        // Nel form pubblico non mostrare orari del giorno successivo (00:00, 00:30...)
+        // ne' orari gia' passati del giorno corrente o oltre chiusura 24:00 (Lun-Gio/Dom)
+        if ($hidePastSlots) {
+            if ($slotHour < 6) {
                 continue;
+            }
+            if (!$isWeekendLate && $timeStr === '23:30') {
+                continue;
+            }
+            if ($isToday) {
+                $slotTs = pm_slot_to_timestamp($date, $timeStr);
+                if ($slotTs > 0 && $slotTs <= $nowTs) {
+                    continue;
+                }
             }
         }
 
