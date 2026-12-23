@@ -228,7 +228,8 @@
     const consent = readConsent();
     applyConsent(consent);
 
-    if (!consent) {
+    const isLegalPage = /\/(privacy-policy|cookie-policy)(\.html)?\/?$/i.test(window.location.pathname);
+    if (!consent && !isLegalPage) {
       window.pmShowCookieBanner();
     }
 
