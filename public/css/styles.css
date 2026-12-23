@@ -19,7 +19,7 @@
   --danger: #D94B4B;
   --success: #3FA36C;
 
-  --font-display: 'Playfair Display', Georgia, serif;
+  --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 
   --radius-sm: 6px;
@@ -99,9 +99,21 @@ button, input, select, textarea {
 /* --- Tipografia & Utility --- */
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1.15;
+  font-optical-sizing: auto;
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   color: var(--text-primary);
+}
+
+h1, .section-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 .section-eyebrow {

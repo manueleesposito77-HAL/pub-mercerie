@@ -31,7 +31,7 @@
 
 ## Funzionalità & Design Implementati
 - **Identità Visiva & CSS (`public/css/styles.css`)**:
-  - Dark mode `#121212`, card `#1E1E1E`, ambra/ottone `#D99B26`, bordeaux `#6E2626`, testo `#F4EFE6`, `Playfair Display` + `Plus Jakarta Sans`.
+  - Dark mode `#121212`, card `#1E1E1E`, ambra/ottone `#D99B26`, bordeaux `#6E2626`, testo `#F4EFE6`, `Fraunces` (optical size, display vintage/bistrot) + `Plus Jakarta Sans`.
   - Design 100% Mobile-First e Responsive.
   - **Transizioni & Animazioni**: Scroll-reveal con `IntersectionObserver` (`.reveal`), barra di progresso scorrimento (`#scrollProgress`), separatore ornamentale (`.section-divider`), animazione tab menu (`fadeInPanel`), supporto `prefers-reduced-motion`.
   - **Immagini Reali, Logo & Color Grading**:
