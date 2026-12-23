@@ -168,11 +168,7 @@ function initBookingSystem() {
         data = await computeStaticAvailability(dateInput.value, Number(guestsSelect.value), zoneSelect.value);
       }
 
-      const visibleSlots = (data.slots || []).filter((slot) => {
-        if (!slot || !slot.time) return false;
-        const hh = Number(String(slot.time).split(':')[0]);
-        return hh >= 6;
-      });
+      const visibleSlots = (data.slots || []).filter((slot) => slot && slot.time);
       if (!visibleSlots.length) {
         slotsContainer.innerHTML = '<span style="color: var(--text-secondary); font-size: 0.88rem; grid-column: 1 / -1;">Per oggi non ci sono più fasce orarie prenotabili online. Seleziona un altro giorno oppure chiamaci al <a href="tel:+393337442526" style="color: var(--accent-amber);">+39 333 744 2526</a>.</span>';
         return;
@@ -607,12 +603,12 @@ async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indi
   const isToday = date === todayLocal;
 
   const visibleSlots = slots.filter((time) => {
-    const [hh, mm] = String(time).split(':').map(Number);
-    // Esclude orari del giorno successivo (es. 00:00, 00:30) e chiusura 24:00 (Lun-Gio/Dom)
-    if (hh < 6) return false;
-    if (!isWeekendLate && time === '23:30') return false;
+    const isLate = (time === '23:30' || time === '00:00' || time === '00:30' || time === '01:00' || time === '01:30');
+    if (!isWeekendLate && isLate) return false;
     if (!isToday) return true;
+    const [hh, mm] = String(time).split(':').map(Number);
     const slotDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+    if (hh < 6) slotDate.setDate(slotDate.getDate() + 1);
     return slotDate.getTime() > now.getTime();
   });
 
@@ -620,7 +616,7 @@ async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indi
     date,
     slots: visibleSlots.map((time) => {
       const idx = slots.indexOf(time);
-      if (!isWeekendLate && (time === '23:30' || time === '00:00' || time === '00:30')) {
+      if (!isWeekendLate && (time === '23:30' || time === '00:00' || time === '00:30' || time === '01:00' || time === '01:30')) {
         return { time, available: false, remaining: 0, reason: 'Chiusura 24:00' };
       }
       if (blockedDate) return { time, available: false, remaining: 0, reason: blockedDate.reason || 'Chiuso' };

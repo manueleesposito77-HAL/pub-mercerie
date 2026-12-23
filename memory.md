@@ -19,7 +19,7 @@
 - **Backend (Locale / Produzione Node.js)**: `server.js` (Express, porta `3000`, `npm start`) con persistenza JSON atomica in `data/`:
   - `data/menu.json`: Prezzario ufficiale da Brief: 4 Birre alla Spina (Heineken, Bulldog, Lagunitas IPA, Moretti La Rossa), Cocktail base tutti a €5 (Spritz, Grandi Classici, Personalizzati alla frutta), Vini alla mescita/bottiglia/La Vetrina (14 voci), Bottigliera (Gin, Vodka, Whisky, Tequila & Mezcal), Food (Taglieri €5/persona, Pinse €6–€9, Patatine €3, Mix verdure fritte €3).
   - `data/bookings.json`: Prenotazioni web e telefoniche (`PM-XXXXXX`).
-  - `data/settings.json`: Capienze provvisorie (`Interno: 24`, `Bancone: 8`, `Dehors: 12`), slot ogni 30 min (`16:00–00:30`, con chiusura prenotazioni 24:00 Lun–Gio/Dom e 02:00 Ven–Sab), permanenza `3` slot (1h30).
+  - `data/settings.json`: Capienze attuali (`Sala Ingresso: 20`, `Sala Interna: 20`), slot ogni 30 min (`16:00–01:30`, con chiusura prenotazioni 24:00 Lun–Gio/Dom e 02:00 Ven–Sab — ultima prenotazione 01:30), permanenza `3` slot (1h30).
 - **Hosting Statico GitHub Pages (`/docs`)**:
   - Cartella `docs/` sincronizzata con `public/` (con `.nojekyll` e percorsi relativi).
   - Fallback automatico lato client (`main.js`, `menu.js`, `admin.js`) su `data/menu.json`, `data/settings.json` e `localStorage` quando `/api/*` non è disponibile.

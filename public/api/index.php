@@ -1029,15 +1029,14 @@ function pm_compute_date_availability(string $date, int $guests = 2, string $req
 
     foreach ($slots as $idx => $time) {
         $timeStr = (string)$time;
-        $slotHour = (int)substr($timeStr, 0, 2);
+        $isLateNight = ($timeStr === '23:30' || $timeStr === '00:00' || $timeStr === '00:30' || $timeStr === '01:00' || $timeStr === '01:30');
 
-        // Nel form pubblico non mostrare orari del giorno successivo (00:00, 00:30...)
-        // ne' orari gia' passati del giorno corrente o oltre chiusura 24:00 (Lun-Gio/Dom)
+        // Nel form pubblico:
+        // - Lun-Gio e Dom (chiusura 24:00): esclude slot oltre le 23:00
+        // - Ven-Sab (chiusura 02:00): include fino alle 01:30 come coda della serata
+        // - Giorno corrente: nasconde gli slot gia' passati (ora di Roma)
         if ($hidePastSlots) {
-            if ($slotHour < 6) {
-                continue;
-            }
-            if (!$isWeekendLate && $timeStr === '23:30') {
+            if (!$isWeekendLate && $isLateNight) {
                 continue;
             }
             if ($isToday) {
@@ -1048,7 +1047,7 @@ function pm_compute_date_availability(string $date, int $guests = 2, string $req
             }
         }
 
-        if (!$isWeekendLate && ($timeStr === '23:30' || $timeStr === '00:00' || $timeStr === '00:30')) {
+        if (!$isWeekendLate && $isLateNight) {
             $result[] = [
                 'time' => $timeStr,
                 'available' => false,
