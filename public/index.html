@@ -38,7 +38,7 @@
   <link rel="icon" type="image/png" href="images/logo-icon.png" />
   <link rel="apple-touch-icon" href="images/logo-icon.png" />
   <link rel="manifest" href="site.webmanifest" />
-  <link rel="stylesheet" href="css/styles.css?v=20261223c" />
+  <link rel="stylesheet" href="css/styles.css?v=20261223d" />
   <link rel="preload" as="image" href="images/hero-bg.jpg" fetchpriority="high" />
   <script type="application/ld+json">
   {
@@ -114,7 +114,7 @@
   <!-- Navbar Fissa & Responsive -->
   <header class="navbar">
     <div class="container navbar-inner">
-      <a href="#top" class="brand-logo" aria-label="Pub Mercerie Home">
+      <a href="./" data-scroll-to="top" class="brand-logo" aria-label="Pub Mercerie Home">
         <img src="images/logo-mercerie.png" alt="Logo Mercerie Sempione Bistrot" class="brand-logo-img" />
         <span class="brand-text">
           <span class="brand-name">Pub Mercerie</span>
@@ -123,15 +123,15 @@
       </a>
 
       <ul class="nav-links">
-        <li><a href="#locale">Il Locale</a></li>
-        <li><a href="#menu-preview">Birre &amp; Cocktail</a></li>
+        <li><a href="./" data-scroll-to="locale">Il Locale</a></li>
+        <li><a href="./" data-scroll-to="menu-preview">Birre &amp; Cocktail</a></li>
         <li><a href="menu.html">Menu QR</a></li>
-        <li><a href="#prenota">Prenota Tavolo</a></li>
-        <li><a href="#dove-siamo">Dove Siamo</a></li>
+        <li><a href="./" data-scroll-to="prenota">Prenota Tavolo</a></li>
+        <li><a href="./" data-scroll-to="dove-siamo">Dove Siamo</a></li>
       </ul>
 
       <div class="nav-actions">
-        <a href="#prenota" class="btn btn-primary btn-sm">Prenota Ora</a>
+        <a href="./" data-scroll-to="prenota" class="btn btn-primary btn-sm">Prenota Ora</a>
         <button class="hamburger" id="hamburgerBtn" aria-label="Apri menu" aria-expanded="false">
           <span></span>
           <span></span>
@@ -141,11 +141,11 @@
     </div>
 
     <nav class="mobile-menu" id="mobileMenu" aria-label="Menu mobile">
-      <a href="#locale">Il Locale</a>
-      <a href="#menu-preview">Birre &amp; Cocktail</a>
+      <a href="./" data-scroll-to="locale">Il Locale</a>
+      <a href="./" data-scroll-to="menu-preview">Birre &amp; Cocktail</a>
       <a href="menu.html">Menu QR</a>
-      <a href="#prenota">Prenota Tavolo</a>
-      <a href="#dove-siamo">Dove Siamo</a>
+      <a href="./" data-scroll-to="prenota">Prenota Tavolo</a>
+      <a href="./" data-scroll-to="dove-siamo">Dove Siamo</a>
     </nav>
   </header>
 
@@ -161,7 +161,7 @@
           <h1>Mercerie — Bistrot Sempione</h1>
           <p class="hero-subtitle">Cocktail bar in stile inglese, birre alla spina, grandi classici a €5 e partite in TV. Aperti tutti i giorni dalle 16:00.</p>
           <div class="hero-cta">
-            <a href="#prenota" class="btn btn-primary">Prenota un Tavolo</a>
+            <a href="./" data-scroll-to="prenota" class="btn btn-primary">Prenota un Tavolo</a>
             <a href="menu.html" class="btn btn-outline">Sfoglia il Menu</a>
           </div>
           <div class="hero-meta">
@@ -232,7 +232,7 @@
             <h2 class="section-title">I Nostri Spazi</h2>
             <p class="section-lead">Scorri le sale e gli spazi di Mercerie — Bistrot Sempione. Clicca su qualsiasi foto per vederla a schermo intero.</p>
           </div>
-          <a href="#prenota" class="btn btn-primary btn-sm">Prenota un Tavolo</a>
+          <a href="./" data-scroll-to="prenota" class="btn btn-primary btn-sm">Prenota un Tavolo</a>
         </div>
 
         <div class="env-carousel" id="envCarousel" aria-roledescription="carousel" aria-label="Carosello degli ambienti del locale">
@@ -570,6 +570,8 @@
     </div>
   </div>
 
+  <script src="js/vendor/lenis.min.js?v=1.1.20"></script>
+  <script src="js/smooth-scroll.js?v=20261223a"></script>
   <script src="js/main.js?v=20261223b"></script>
   <script src="js/cookie-consent.js?v=20261223a"></script>
 </body>
