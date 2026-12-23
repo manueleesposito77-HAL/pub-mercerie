@@ -1,7 +1,7 @@
 # Memory - PubMercerie
 
 > **PROMEMORIA RICORRENTE (DA SEGNALARE AD OGNI SESSIONE):**
-> Il sito è **live in HTTPS su Tophost** (`https://www.merceriesempione.it`) con SSL valido, redirect `HTTP → HTTPS` e `/index.html → /`, HSTS, SEO tecnica completa (`canonical`, Open Graph `og:image`, Twitter Card, JSON-LD `BarOrPub`/`Menu`/`BreadcrumbList`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `noindex` su `/admin` e `/conferma-prenotazione`), **Google Search Console collegata**, banner Cookie Policy e GDPR. Restano solo azioni esterne/titolare: **Ragione Sociale / P.IVA nel footer e in `privacy-policy.html`**, cambio password `/admin`, **Google Business Profile** e link social definitivi.
+> Il sito è **live in HTTPS su Tophost** (`https://www.merceriesempione.it`) con SSL valido, redirect `HTTP → HTTPS` e `/index.html → /`, HSTS, SEO tecnica completa (`canonical`, Open Graph `og:image`, Twitter Card, JSON-LD `BarOrPub`/`Menu`/`BreadcrumbList`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `noindex` su `/admin` e `/conferma-prenotazione`), **Google Search Console collegata**, **Google Business Profile configurato (ID `11057784003507867277`, in attesa di verifica del locale)**, banner Cookie Policy e GDPR. Restano solo azioni esterne/titolare: **verifica Google Business Profile + caricamento foto**, **Ragione Sociale / P.IVA nel footer e in `privacy-policy.html`**, cambio password `/admin` e link social definitivi.
 
 ## Stato Attuale del Progetto
 - **Stato**: Bozza in DEV pubblicata su GitHub Pages, in attesa dei dati definitivi dal titolare.
