@@ -14,12 +14,12 @@
 <body class="has-fixed-bg has-bg-tint" style="min-height: 100vh; display: flex; flex-direction: column;">
   <header class="navbar">
     <div class="container nav-inner">
-      <a href="index.html" class="brand" aria-label="Mercerie Bistrot Sempione Home">
+      <a href="./" class="brand" aria-label="Mercerie Bistrot Sempione Home">
         <span class="brand-logo-wrap">
           <img src="images/logo-mercerie.png" alt="Mercerie — Bistrot Sempione" class="brand-logo" />
         </span>
       </a>
-      <a href="index.html" class="btn btn-outline btn-sm">← Torna al Sito</a>
+      <a href="./" class="btn btn-outline btn-sm">← Torna al Sito</a>
     </div>
   </header>
 
@@ -40,7 +40,7 @@
       <div id="verifyFeedback" aria-live="polite" style="margin-top: 1.25rem; text-align: left;"></div>
 
       <div id="verifyLinks" style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;">
-        <a href="index.html#prenota" class="btn btn-outline btn-sm">Nuova Prenotazione</a>
+        <a href="./#prenota" class="btn btn-outline btn-sm">Nuova Prenotazione</a>
         <a href="menu.html" class="btn btn-outline btn-sm">Apri Menu QR</a>
         <a href="tel:+393337442526" class="btn btn-bordeaux btn-sm">Chiama +39 333 744 2526</a>
       </div>
@@ -51,6 +51,10 @@
     (function () {
       const params = new URLSearchParams(window.location.search);
       const token = (params.get('token') || '').trim();
+      // Rimuove il token dalla barra indirizzi per non lasciare parametri visibili
+      if (params.has('token') && window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
       const titleEl = document.getElementById('verifyTitle');
       const descEl = document.getElementById('verifyDesc');
       const actionArea = document.getElementById('verifyActionArea');

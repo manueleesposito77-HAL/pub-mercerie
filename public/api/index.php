@@ -9,8 +9,10 @@
 
 declare(strict_types=1);
 
-// Evita che warning HTML rompano le risposte JSON
+// Evita che warning HTML rompano le risposte JSON e impedisce ID sessione negli URL
 @ini_set('display_errors', '0');
+@ini_set('session.use_trans_sid', '0');
+@ini_set('session.use_only_cookies', '1');
 error_reporting(E_ALL);
 
 date_default_timezone_set('Europe/Rome');
