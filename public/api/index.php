@@ -475,9 +475,21 @@ function pm_prune_expired_pending_bookings(array $bookings, bool &$changed = fal
             $changed = true;
             continue;
         }
+        // Richieste non attivate via email: rimosse automaticamente dopo 20 minuti
         if (($b['status'] ?? '') === 'pending_verification') {
             $exp = (int)($b['expiresAt'] ?? 0);
             if ($exp > 0 && $exp < $now) {
+                $changed = true;
+                continue;
+            }
+        }
+        // Prenotazioni passate (concluse da oltre 24 ore rispetto allo slot): rimosse automaticamente
+        // in conformita' al principio di limitazione della conservazione GDPR (art. 5 par. 1 lett. e)
+        $bDate = (string)($b['date'] ?? '');
+        $bTime = (string)($b['time'] ?? '23:30');
+        if ($bDate !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $bDate)) {
+            $slotTs = pm_slot_to_timestamp($bDate, $bTime);
+            if ($slotTs > 0 && ($now - $slotTs) > 86400) {
                 $changed = true;
                 continue;
             }

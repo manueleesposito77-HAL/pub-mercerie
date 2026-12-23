@@ -57,7 +57,7 @@
       </section>
 
       <section>
-        <h2>3. Finalità e basi giuridiche</h2>
+        <h2>3. Finalità esclusiva e basi giuridiche</h2>
         <div class="legal-table-wrap">
           <table class="legal-table">
             <thead>
@@ -68,15 +68,15 @@
             </thead>
             <tbody>
               <tr>
-                <td>Gestione della richiesta di prenotazione tavolo, invio dell'email di attivazione (Double Opt-In) e comunicazioni operative legate al servizio</td>
+                <td><strong>Esclusivamente attivazione e gestione operativa della singola prenotazione tavolo</strong> (verifica Double Opt-In tramite link email e registrazione per lo staff nel solo giorno della prenotazione)</td>
                 <td>Art. 6, par. 1, lett. b) — Esecuzione di misure precontrattuali e contrattuali</td>
               </tr>
               <tr>
-                <td>Tutela della sicurezza informatica, prevenzione frodi/phishing/spam (rate limiting, honeypot, token HMAC)</td>
+                <td>Tutela della sicurezza informatica e prevenzione di frodi/phishing/spam (rate limiting temporaneo, honeypot, token HMAC monouso)</td>
                 <td>Art. 6, par. 1, lett. f) — Legittimo interesse del Titolare</td>
               </tr>
               <tr>
-                <td>Adempimento di obblighi legali, fiscali o richieste dell'Autorità</td>
+                <td>Adempimento di eventuali obblighi di legge o richieste dell'Autorità competente</td>
                 <td>Art. 6, par. 1, lett. c) — Obbligo legale</td>
               </tr>
               <tr>
@@ -86,7 +86,8 @@
             </tbody>
           </table>
         </div>
-        <p>Il conferimento dei dati contrassegnati con asterisco (*) nel modulo prenotazioni è necessario per elaborare la richiesta; in mancanza non sarà possibile prenotare online (resta sempre disponibile il contatto telefonico). Eventuali indicazioni su allergie/intolleranze nelle note sono facoltative e trattate solo per il servizio richiesto (art. 9 GDPR).</p>
+        <p><strong>Dichiarazione di finalità esclusiva:</strong> i dati personali raccolti tramite il modulo di prenotazione online sono utilizzati <strong>solamente</strong> per l'attivazione e l'esecuzione della prenotazione richiesta. Non vengono utilizzati per finalità promozionali, marketing, newsletter, profilazione né ceduti o comunicati a terzi, e non vengono conservati in archivi storici o database commerciali.</p>
+        <p>Il conferimento dei dati contrassegnati con asterisco (*) nel modulo prenotazioni è necessario per attivare la richiesta; in mancanza non sarà possibile prenotare online (resta sempre disponibile il contatto telefonico). Eventuali indicazioni su allergie/intolleranze nelle note sono facoltative e trattate esclusivamente per il servizio richiesto (art. 9 GDPR).</p>
       </section>
 
       <section>
@@ -95,12 +96,13 @@
       </section>
 
       <section>
-        <h2>5. Tempi di conservazione</h2>
+        <h2>5. Limitazione della conservazione e cancellazione automatica</h2>
+        <p>In conformità al principio di limitazione della conservazione (art. 5, par. 1, lett. e) del GDPR), i dati raccolti <strong>non vengono conservati</strong> oltre il tempo strettamente tecnico necessario per l'attivazione e la gestione della prenotazione stessa:</p>
         <ul>
-          <li><strong>Richieste di prenotazione non confermate via email:</strong> eliminate automaticamente dopo <strong>20 minuti</strong>.</li>
-          <li><strong>Prenotazioni confermate:</strong> conservate per il tempo strettamente necessario alla gestione del servizio e per eventuali esigenze organizzative/contabili, e comunque non oltre <strong>12 mesi</strong> salvo obblighi di legge diversi.</li>
-          <li><strong>Dati di rate limiting / sicurezza (hash IP ed email):</strong> rimossi automaticamente dopo <strong>2 ore</strong>.</li>
-          <li><strong>Preferenze sul consenso cookie:</strong> conservate nel browser fino a <strong>6 mesi</strong> o fino a revoca.</li>
+          <li><strong>Richieste di prenotazione non attivate via email:</strong> eliminate automaticamente dopo <strong>20 minuti</strong>.</li>
+          <li><strong>Prenotazioni attivate e confermate:</strong> utilizzate esclusivamente per la gestione della serata prenotata e <strong>cancellate automaticamente dal sistema decorse 24 ore dallo slot prenotato</strong> (nessun archivio storico conservato), fatta salva l'eventuale copia di notifica nella casella email operativa <code>prenotazioni@merceriesempione.it</code>, soggetta a cancellazione periodica, o diversi obblighi di legge.</li>
+          <li><strong>Dati tecnici temporanei di sicurezza / rate limiting (hash SHA-256 di IP ed email):</strong> rimossi automaticamente dopo <strong>2 ore</strong>.</li>
+          <li><strong>Preferenze sul consenso cookie:</strong> memorizzate esclusivamente nel browser dell'utente fino a <strong>6 mesi</strong> o fino a revoca.</li>
         </ul>
       </section>
 
