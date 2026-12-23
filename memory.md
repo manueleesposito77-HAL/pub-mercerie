@@ -1,7 +1,7 @@
 # Memory - PubMercerie
 
 > **PROMEMORIA RICORRENTE (DA SEGNALARE AD OGNI SESSIONE):**
-> Il progetto è attualmente in **DEV / bozza** (`https://manueleesposito77-hal.github.io/pub-mercerie/`). Prima della pubblicazione definitiva su dominio ufficiale, **ottimizzare la SEO completa** (meta tag avanzati, Open Graph `og:image` con URL assoluto, `robots.txt`, `sitemap.xml`, canonical URL, Google Search Console, Google Business Profile e verifica dati strutturati JSON-LD `BarOrPub`).
+> Il sito è ora **live su Tophost** (`http://www.merceriesempione.it`) con SEO tecnica completa già pubblicata (`canonical`, Open Graph `og:image`, Twitter Card, JSON-LD `BarOrPub`/`Menu`/`BreadcrumbList`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `noindex` su `/admin`). Restano da completare: **attivazione SSL/HTTPS su cPanel Tophost** (poi decommentare il redirect HTTPS in `.htaccess` e aggiornare `PUBLIC_BASE_URL` a `https://`), **Ragione Sociale / P.IVA nel footer**, **Google Search Console** e **Google Business Profile**.
 
 ## Stato Attuale del Progetto
 - **Stato**: Bozza in DEV pubblicata su GitHub Pages, in attesa dei dati definitivi dal titolare.

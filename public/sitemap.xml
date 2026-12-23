@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://www.merceriesempione.it/</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://www.merceriesempione.it/images/hero-bg.jpg</image:loc>
+      <image:title>Mercerie — Bistrot Sempione, Piazza Sempione Roma</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.merceriesempione.it/images/sala-tv.jpg</image:loc>
+      <image:title>Sala TV per le partite a Mercerie Bistrot Sempione</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://www.merceriesempione.it/images/logo-mercerie.png</image:loc>
+      <image:title>Logo Mercerie Sempione Bistrot</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.merceriesempione.it/menu.html</loc>
+    <lastmod>2026-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+</urlset>

@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /conferma-prenotazione
+Disallow: /conferma-prenotazione.html
+Disallow: /api/
+Disallow: /data/bookings.json
+Disallow: /data/admin_auth.json
+Disallow: /data/rate_limit.json
+
+Sitemap: https://www.merceriesempione.it/sitemap.xml
