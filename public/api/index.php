@@ -225,10 +225,18 @@ function pm_get_request_token(): string {
     return '';
 }
 
+function pm_get_token_version(): int {
+    global $ADMIN_AUTH_FILE;
+    $auth = pm_read_json($ADMIN_AUTH_FILE, []);
+    $v = isset($auth['tokenVersion']) ? (int)$auth['tokenVersion'] : 1;
+    return max(1, $v);
+}
+
 function pm_create_token(): string {
     $payload = pm_base64url_encode((string)json_encode([
         'role' => 'admin',
-        'exp' => (time() + 12 * 3600) * 1000
+        'v' => pm_get_token_version(),
+        'exp' => (time() + 2 * 3600) * 1000
     ]));
     $sig = pm_base64url_encode(hash_hmac('sha256', $payload, pm_get_token_secret(), true));
     return $payload . '.' . $sig;
@@ -248,7 +256,10 @@ function pm_verify_token(string $token): bool {
         return false;
     }
     $data = json_decode(pm_base64url_decode($payload), true);
-    if (!is_array($data) || empty($data['exp'])) {
+    if (!is_array($data) || empty($data['exp']) || ($data['role'] ?? '') !== 'admin') {
+        return false;
+    }
+    if ((int)($data['v'] ?? 0) !== pm_get_token_version()) {
         return false;
     }
     return ((int)$data['exp']) > (time() * 1000);
@@ -283,6 +294,7 @@ function pm_save_admin_password(string $newPassword): void {
     global $ADMIN_AUTH_FILE, $SETTINGS_FILE;
     $auth = pm_read_json($ADMIN_AUTH_FILE, []);
     $auth['passwordHash'] = password_hash($newPassword, PASSWORD_DEFAULT);
+    $auth['tokenVersion'] = pm_get_token_version() + 1;
     $auth['updatedAt'] = gmdate('c');
     pm_write_json($ADMIN_AUTH_FILE, $auth);
 
@@ -1243,6 +1255,16 @@ if ($method === 'GET' && $route === '/availability') {
     if ($date === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
         pm_json_response(['error' => 'Data non valida (formato richiesto YYYY-MM-DD).'], 400);
     }
+
+    global $SETTINGS_FILE;
+    $settings = pm_read_json($SETTINGS_FILE, []);
+    $allowedZones = array_keys(isset($settings['zoneCapacities']) && is_array($settings['zoneCapacities']) && count($settings['zoneCapacities']) > 0
+        ? $settings['zoneCapacities']
+        : ['Sala Ingresso' => 20, 'Sala Interna' => 20]);
+    if ($zone !== 'Indifferente' && !in_array($zone, $allowedZones, true)) {
+        pm_json_response(['error' => 'Zona non valida.'], 400);
+    }
+
     $numGuests = (int)$guestsRaw;
     if ($numGuests <= 0) $numGuests = 2;
     $numGuests = max(1, min(20, $numGuests));
@@ -1529,13 +1551,15 @@ if ($method === 'GET' && $route === '/qrcode') {
 
 // POST /api/admin/login
 if ($method === 'POST' && $route === '/admin/login') {
-    if (!pm_rate_limit_check('admin_login_fail', 8, 900, false)) {
+    if (!pm_rate_limit_check('admin_login_fail', 5, 900, false)) {
+        header('Retry-After: 900');
         pm_json_response(['error' => 'Troppi tentativi di accesso falliti. Riprova tra 15 minuti.'], 429);
     }
     $body = pm_read_body();
     $password = (string)($body['password'] ?? '');
     if (!pm_verify_admin_password($password)) {
         pm_rate_limit_record('admin_login_fail');
+        error_log('[PubMercerie] Admin login failed from IP hash ' . pm_get_client_ip_hash() . ' at ' . gmdate('c'));
         pm_json_response(['error' => 'Password errata.'], 401);
     }
     pm_rate_limit_clear('admin_login_fail');
@@ -1601,10 +1625,20 @@ if ($method === 'POST' && $route === '/admin/bookings') {
     $notes = trim((string)($body['notes'] ?? ''));
     $force = !empty($body['force']);
 
-    if ($date === '' || $time === '' || $guestsRaw === null || $firstName === '' || $phone === '') {
-        pm_json_response(['error' => 'Dati mancanti per la prenotazione manuale.'], 400);
+    if ($date === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $time === '' || $guestsRaw === null || $firstName === '' || $phone === '') {
+        pm_json_response(['error' => 'Dati mancanti o non validi per la prenotazione manuale.'], 400);
     }
-    $numGuests = max(1, (int)$guestsRaw);
+    $numGuests = filter_var($guestsRaw, FILTER_VALIDATE_INT);
+    if ($numGuests === false || $numGuests < 1 || $numGuests > 30) {
+        pm_json_response(['error' => 'Numero di persone non valido (1-30).'], 400);
+    }
+    $settings = pm_read_json($SETTINGS_FILE, []);
+    $allowedZones = array_keys(isset($settings['zoneCapacities']) && is_array($settings['zoneCapacities']) && count($settings['zoneCapacities']) > 0
+        ? $settings['zoneCapacities']
+        : ['Sala Ingresso' => 20, 'Sala Interna' => 20]);
+    if (!in_array($zone, $allowedZones, true)) {
+        pm_json_response(['error' => 'Zona selezionata non valida.'], 400);
+    }
 
     if (!$force) {
         $availability = pm_compute_date_availability($date, $numGuests, $zone);
@@ -1662,8 +1696,12 @@ if (preg_match('#^/admin/bookings/([^/]+)$#', $route, $matches)) {
             pm_json_response(['error' => 'Prenotazione non trovata.'], 404);
         }
         if (!empty($body['status'])) {
-            $bookings[$foundIdx]['status'] = (string)$body['status'];
-            if ($body['status'] === 'confirmed') {
+            $nextStatus = (string)$body['status'];
+            if (!in_array($nextStatus, ['confirmed', 'cancelled', 'pending_verification'], true)) {
+                pm_json_response(['error' => 'Stato prenotazione non valido.'], 400);
+            }
+            $bookings[$foundIdx]['status'] = $nextStatus;
+            if ($nextStatus === 'confirmed') {
                 unset($bookings[$foundIdx]['verifyTokenHash'], $bookings[$foundIdx]['expiresAt']);
             }
         }

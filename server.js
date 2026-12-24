@@ -36,8 +36,17 @@ function writeJSON(filePath, data) {
 }
 
 // --- Helpers Autenticazione Admin ---
+function getTokenVersion() {
+  const settings = readJSON(SETTINGS_FILE, {});
+  return Number(settings.tokenVersion) || 1;
+}
+
 function createToken() {
-  const payload = Buffer.from(JSON.stringify({ role: 'admin', exp: Date.now() + 12 * 3600 * 1000 })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({
+    role: 'admin',
+    v: getTokenVersion(),
+    exp: Date.now() + 2 * 3600 * 1000
+  })).toString('base64url');
   const sig = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
   return `${payload}.${sig}`;
 }
@@ -46,10 +55,12 @@ function verifyToken(token) {
   if (!token || !token.includes('.')) return false;
   const [payload, sig] = token.split('.');
   const expected = crypto.createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url');
-  if (sig !== expected) return false;
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return false;
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
-    return data.exp > Date.now();
+    return data.role === 'admin' && Number(data.v) === getTokenVersion() && data.exp > Date.now();
   } catch {
     return false;
   }
@@ -187,6 +198,11 @@ app.get('/api/availability', (req, res) => {
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return res.status(400).json({ error: 'Data non valida (formato richiesto YYYY-MM-DD).' });
   }
+  const settings = readJSON(SETTINGS_FILE, {});
+  const allowedZones = Object.keys(settings.zoneCapacities || { 'Sala Ingresso': 20, 'Sala Interna': 20 });
+  if (zone !== 'Indifferente' && !allowedZones.includes(zone)) {
+    return res.status(400).json({ error: 'Zona non valida.' });
+  }
   const numGuests = Math.max(1, Math.min(20, parseInt(guests, 10) || 2));
   const availability = computeDateAvailability(date, numGuests, zone);
   res.json({ date, guests: numGuests, zone, slots: availability });
@@ -264,11 +280,23 @@ function getExpectedPasswordHash() {
   return settings.adminPasswordHash || hashPassword(ADMIN_PASSWORD);
 }
 
+const loginFailTracker = new Map();
+
 app.post('/api/admin/login', (req, res) => {
+  const ip = req.ip || 'unknown';
+  const now = Date.now();
+  const recent = (loginFailTracker.get(ip) || []).filter((t) => now - t < 15 * 60 * 1000);
+  if (recent.length >= 5) {
+    res.set('Retry-After', '900');
+    return res.status(429).json({ error: 'Troppi tentativi di accesso falliti. Riprova tra 15 minuti.' });
+  }
   const { password } = req.body;
   if (!password || hashPassword(password) !== getExpectedPasswordHash()) {
+    recent.push(now);
+    loginFailTracker.set(ip, recent);
     return res.status(401).json({ error: 'Password errata.' });
   }
+  loginFailTracker.delete(ip);
   res.json({ token: createToken() });
 });
 
@@ -282,6 +310,7 @@ app.post('/api/admin/change-password', requireAdmin, (req, res) => {
   }
   const settings = readJSON(SETTINGS_FILE, {});
   settings.adminPasswordHash = hashPassword(newPassword);
+  settings.tokenVersion = getTokenVersion() + 1;
   writeJSON(SETTINGS_FILE, settings);
   res.json({ updated: true });
 });
@@ -343,7 +372,13 @@ app.patch('/api/admin/bookings/:id', requireAdmin, (req, res) => {
   const idx = bookings.findIndex((b) => b.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: 'Prenotazione non trovata.' });
 
-  if (req.body.status) bookings[idx].status = req.body.status;
+  if (req.body.status) {
+    const nextStatus = String(req.body.status);
+    if (!['confirmed', 'cancelled', 'pending_verification'].includes(nextStatus)) {
+      return res.status(400).json({ error: 'Stato prenotazione non valido.' });
+    }
+    bookings[idx].status = nextStatus;
+  }
   writeJSON(BOOKINGS_FILE, bookings);
   res.json({ booking: bookings[idx] });
 });

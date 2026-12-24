@@ -164,8 +164,11 @@ function initBookingSystem() {
       const res = await fetch(`/api/availability?${params}`);
       if (res.ok) {
         data = await res.json();
-      } else {
+      } else if (res.status === 404 || res.status === 405) {
         data = await computeStaticAvailability(dateInput.value, Number(guestsSelect.value), zoneSelect.value);
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || 'Impossibile verificare la disponibilità.');
       }
 
       const visibleSlots = (data.slots || []).filter((slot) => slot && slot.time);
@@ -178,9 +181,10 @@ function initBookingSystem() {
         .map((slot) => {
           const disabledAttr = slot.available ? '' : 'disabled';
           const subText = slot.available ? `${slot.remaining} posti` : (slot.reason || 'Esaurito');
+          const safeTime = escapeHtml(slot.time);
           return `
-            <button type="button" class="slot-btn" data-time="${slot.time}" ${disabledAttr}>
-              <span>${slot.time}</span>
+            <button type="button" class="slot-btn" data-time="${safeTime}" ${disabledAttr}>
+              <span>${safeTime}</span>
               <span class="slot-sub">${escapeHtml(subText)}</span>
             </button>
           `;

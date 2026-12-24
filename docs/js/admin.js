@@ -26,14 +26,11 @@ document.addEventListener('DOMContentLoaded', () => {
         body: JSON.stringify({ password })
       });
       if (res.status === 404 || res.status === 405) {
-        const expectedPass = localStorage.getItem('pm_admin_pass') || 'Mercerie2026!';
-        if (password !== expectedPass) throw new Error('Password errata.');
-        authToken = 'static-demo-token';
-      } else {
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Accesso negato');
-        authToken = data.token;
+        throw new Error('Servizio di amministrazione non disponibile.');
       }
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Accesso negato');
+      authToken = data.token;
 
       sessionStorage.setItem('pm_admin_token', authToken);
       showDashboard();
@@ -52,9 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function apiFetch(url, options = {}) {
-  if (authToken === 'static-demo-token') {
-    return handleStaticAdminApi(url, options);
-  }
   const res = await fetch(url, {
     ...options,
     headers: {
@@ -65,7 +59,7 @@ async function apiFetch(url, options = {}) {
     }
   });
   if (res.status === 404 || res.status === 405) {
-    return handleStaticAdminApi(url, options);
+    throw new Error('Servizio non disponibile.');
   }
   if (res.status === 401) {
     sessionStorage.removeItem('pm_admin_token');
@@ -75,70 +69,6 @@ async function apiFetch(url, options = {}) {
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Errore API');
   return data;
-}
-
-async function handleStaticAdminApi(url, options = {}) {
-  const method = (options.method || 'GET').toUpperCase();
-  const body = options.body ? JSON.parse(options.body) : {};
-
-  if (url.startsWith('/api/admin/bookings')) {
-    let bookings = JSON.parse(localStorage.getItem('pm_bookings') || '[]');
-    if (method === 'GET') {
-      const qDate = new URL(url, window.location.origin).searchParams.get('date');
-      const filtered = qDate ? bookings.filter((b) => b.date === qDate) : bookings;
-      return { bookings: filtered, availability: [] };
-    }
-    if (method === 'POST') {
-      const b = { id: `PM-${Math.random().toString(16).slice(2, 8).toUpperCase()}`, ...body, source: 'phone', status: 'confirmed', createdAt: new Date().toISOString() };
-      bookings.push(b);
-      localStorage.setItem('pm_bookings', JSON.stringify(bookings));
-      return { booking: b };
-    }
-    const id = url.split('/').pop();
-    if (method === 'PATCH') {
-      const idx = bookings.findIndex((b) => b.id === id);
-      if (idx !== -1) bookings[idx].status = body.status;
-      localStorage.setItem('pm_bookings', JSON.stringify(bookings));
-      return { booking: bookings[idx] };
-    }
-    if (method === 'DELETE') {
-      bookings = bookings.filter((b) => b.id !== id);
-      localStorage.setItem('pm_bookings', JSON.stringify(bookings));
-      return { deleted: true };
-    }
-  }
-
-  if (url.startsWith('/api/admin/settings')) {
-    const stored = localStorage.getItem('pm_settings');
-    const settings = stored ? JSON.parse(stored) : await (await fetch('data/settings.json')).json();
-    if (method === 'PUT') {
-      if (body.zoneCapacities) settings.zoneCapacities = body.zoneCapacities;
-      localStorage.setItem('pm_settings', JSON.stringify(settings));
-    }
-    return settings;
-  }
-
-  if (url.startsWith('/api/admin/blocks')) {
-    const stored = localStorage.getItem('pm_settings');
-    const settings = stored ? JSON.parse(stored) : await (await fetch('data/settings.json')).json();
-    settings.blockedDates = settings.blockedDates || [];
-    settings.blockedSlots = settings.blockedSlots || [];
-    if (method === 'POST') {
-      if (body.type === 'date') settings.blockedDates.push({ date: body.date, reason: body.reason });
-      if (body.type === 'slot') settings.blockedSlots.push({ date: body.date, time: body.time, reason: body.reason });
-    } else if (method === 'DELETE') {
-      if (body.type === 'date') settings.blockedDates = settings.blockedDates.filter((d) => d.date !== body.date);
-      if (body.type === 'slot') settings.blockedSlots = settings.blockedSlots.filter((s) => !(s.date === body.date && s.time === body.time));
-    }
-    localStorage.setItem('pm_settings', JSON.stringify(settings));
-    return settings;
-  }
-
-  if (url.startsWith('/api/admin/menu') && method === 'PUT') {
-    localStorage.setItem('pm_menu', JSON.stringify(body));
-    return { saved: true, menu: body };
-  }
-  return {};
 }
 
 function initAdminTabs() {
@@ -193,7 +123,7 @@ async function loadBookings(date = '') {
       <td><strong>${esc(b.id)}</strong></td>
       <td>${esc(b.date)}</td>
       <td>${esc(b.time)}</td>
-      <td>${b.guests}</td>
+      <td>${esc(b.guests)}</td>
       <td>${esc(b.zone)}</td>
       <td>${esc(b.firstName)} ${esc(b.lastName || '')}${b.notes ? `<br><small style="color:var(--text-muted)">${esc(b.notes)}</small>` : ''}</td>
       <td><a href="tel:${esc(String(b.phone || '').replace(/[^+\d]/g, ''))}" style="color: var(--accent-amber);">${esc(b.phone)}</a>${b.email ? `<br><small style="color:var(--text-muted)">${esc(b.email)}</small>` : ''}</td>
@@ -201,14 +131,27 @@ async function loadBookings(date = '') {
       <td><span class="badge ${b.status === 'cancelled' ? 'badge-bordeaux' : ''}">${b.status === 'confirmed' ? 'Confermata' : (b.status === 'pending_verification' ? 'In attesa email' : 'Annullata')}</span></td>
       <td>
         <div style="display:flex; gap:0.35rem;">
-          <button class="btn btn-outline btn-sm" onclick="toggleBookingStatus('${esc(b.id)}', '${b.status}')">${b.status === 'confirmed' ? 'Annulla' : (b.status === 'pending_verification' ? 'Conferma' : 'Ripristina')}</button>
-          <button class="btn btn-bordeaux btn-sm" onclick="deleteBooking('${esc(b.id)}')">Elimina</button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="toggle-booking" data-id="${esc(b.id)}" data-status="${esc(b.status)}">${b.status === 'confirmed' ? 'Annulla' : (b.status === 'pending_verification' ? 'Conferma' : 'Ripristina')}</button>
+          <button type="button" class="btn btn-bordeaux btn-sm" data-action="delete-booking" data-id="${esc(b.id)}">Elimina</button>
         </div>
       </td>
     </tr>
   `
     )
     .join('');
+
+  if (!tbody.dataset.bound) {
+    tbody.dataset.bound = '1';
+    tbody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      if (btn.dataset.action === 'toggle-booking') {
+        toggleBookingStatus(btn.dataset.id, btn.dataset.status);
+      } else if (btn.dataset.action === 'delete-booking') {
+        deleteBooking(btn.dataset.id);
+      }
+    });
+  }
 
   makeTableSortable('#bookingsTable');
 }
@@ -298,11 +241,20 @@ async function loadSettings() {
         <strong>${esc(b.date)} ${b.time ? `alle ${esc(b.time)}` : '(Intera giornata)'}</strong>
         <span style="color: var(--text-secondary); margin-left: 0.5rem;">— ${esc(b.reason)}</span>
       </div>
-      <button class="btn btn-outline btn-sm" onclick="removeBlock('${b.type}', '${esc(b.date)}', '${esc(b.time || '')}')">Sblocca</button>
+      <button type="button" class="btn btn-outline btn-sm" data-action="remove-block" data-type="${esc(b.type)}" data-date="${esc(b.date)}" data-time="${esc(b.time || '')}">Sblocca</button>
     </div>
   `
     )
     .join('');
+
+  if (!list.dataset.bound) {
+    list.dataset.bound = '1';
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action="remove-block"]');
+      if (!btn) return;
+      removeBlock(btn.dataset.type, btn.dataset.date, btn.dataset.time);
+    });
+  }
 }
 
 window.removeBlock = async (type, date, time) => {
@@ -314,14 +266,9 @@ window.removeBlock = async (type, date, time) => {
 };
 
 async function loadAdminMenu() {
-  try {
-    const res = await fetch('/api/menu');
-    if (!res.ok) throw new Error('fallback');
-    currentMenu = await res.json();
-  } catch {
-    const stored = localStorage.getItem('pm_menu');
-    currentMenu = stored ? JSON.parse(stored) : await (await fetch('data/menu.json')).json();
-  }
+  const res = await fetch('/api/menu');
+  if (!res.ok) throw new Error('Impossibile caricare il menu.');
+  currentMenu = await res.json();
   renderAdminMenu();
 }
 
@@ -340,7 +287,7 @@ function renderAdminMenu() {
       const items = currentMenu[key] || [];
       return `
         <div class="card-box">
-          <h3 style="font-size: 1.25rem; color: var(--accent-amber); margin-bottom: 1rem;">${labels[key]} (${items.length})</h3>
+          <h3 style="font-size: 1.25rem; color: var(--accent-amber); margin-bottom: 1rem;">${esc(labels[key])} (${esc(items.length)})</h3>
           <div style="display:flex; flex-direction:column; gap:0.6rem;">
             ${items
               .map(
@@ -354,9 +301,9 @@ function renderAdminMenu() {
                   </div>
                 </div>
                 <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-                  <button class="btn btn-primary btn-sm" onclick="openEditMenuItem('${key}', ${idx})">Modifica</button>
-                  <button class="btn btn-outline btn-sm" onclick="toggleMenuItem('${key}', ${idx})">${item.available !== false ? 'Segna Esaurito' : 'Riattiva'}</button>
-                  <button class="btn btn-bordeaux btn-sm" onclick="deleteMenuItem('${key}', ${idx})">Elimina</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-action="edit-menu" data-section="${esc(key)}" data-idx="${idx}">Modifica</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-action="toggle-menu" data-section="${esc(key)}" data-idx="${idx}">${item.available !== false ? 'Segna Esaurito' : 'Riattiva'}</button>
+                  <button type="button" class="btn btn-bordeaux btn-sm" data-action="delete-menu" data-section="${esc(key)}" data-idx="${idx}">Elimina</button>
                 </div>
               </div>
             `
@@ -367,6 +314,19 @@ function renderAdminMenu() {
       `;
     })
     .join('');
+
+  if (!container.dataset.bound) {
+    container.dataset.bound = '1';
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const section = btn.dataset.section;
+      const idx = Number(btn.dataset.idx);
+      if (btn.dataset.action === 'edit-menu') openEditMenuItem(section, idx);
+      else if (btn.dataset.action === 'toggle-menu') toggleMenuItem(section, idx);
+      else if (btn.dataset.action === 'delete-menu') deleteMenuItem(section, idx);
+    });
+  }
 }
 
 const SECTION_FIELD_CONFIG = {
@@ -589,6 +549,7 @@ async function loadAdminQr() {
 }
 
 function bindAdminForms() {
+  document.getElementById('printQrBtn')?.addEventListener('click', () => window.print());
   document.getElementById('adminDateFilter').addEventListener('change', (e) => loadBookings(e.target.value));
   document.getElementById('showAllBookingsBtn').addEventListener('click', () => {
     document.getElementById('adminDateFilter').value = '';
@@ -640,16 +601,10 @@ function bindAdminForms() {
     }
 
     try {
-      if (authToken === 'static-demo-token') {
-        const expectedPass = localStorage.getItem('pm_admin_pass') || 'Mercerie2026!';
-        if (currentPassword !== expectedPass) throw new Error('Password attuale non corretta.');
-        localStorage.setItem('pm_admin_pass', newPassword);
-      } else {
-        await apiFetch('/api/admin/change-password', {
-          method: 'POST',
-          body: JSON.stringify({ currentPassword, newPassword })
-        });
-      }
+      await apiFetch('/api/admin/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword, newPassword })
+      });
       fb.innerHTML = '<div class="alert alert-success">Password aggiornata con successo!</div>';
       e.target.reset();
     } catch (err) {
@@ -1038,9 +993,6 @@ function initSocialPublisher() {
     };
 
     try {
-      if (authToken === 'static-demo-token') {
-        throw new Error('Su GitHub Pages il sito è statico: puoi scaricare subito immagine e testo qui sopra. Quando attiveremo il server Node.js con il Token Meta di Simone, questo pulsante pubblicherà direttamente su Facebook e Instagram.');
-      }
       const data = await apiFetch('/api/admin/social/publish', {
         method: 'POST',
         body: JSON.stringify(payload)
