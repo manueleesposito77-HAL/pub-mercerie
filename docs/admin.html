@@ -98,7 +98,36 @@
           <input type="password" id="adminPassword" class="form-control" placeholder="••••••••" required />
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Accedi</button>
+        <div style="text-align: center; margin-top: 0.85rem;">
+          <button type="button" id="forgotPasswordBtn" class="btn btn-sm" style="background: transparent; border: none; color: var(--accent-amber); text-decoration: underline;">Password dimenticata?</button>
+        </div>
         <div id="loginError"></div>
+      </form>
+
+      <!-- Form richiesta reset password -->
+      <div id="forgotBox" style="display: none; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle);">
+        <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 0.85rem;">
+          Invieremo un link di ripristino (valido 15 minuti) all'email di recupero configurata per la Dashboard Staff.
+        </p>
+        <button type="button" id="sendResetEmailBtn" class="btn btn-outline" style="width: 100%;">Invia Link di Reset via Email</button>
+        <div id="forgotFeedback"></div>
+      </div>
+
+      <!-- Form imposta nuova password da link ?reset=... -->
+      <form id="resetPasswordForm" style="display: none; margin-top: 1rem;">
+        <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1rem;">
+          Imposta una nuova password per accedere alla Dashboard Staff.
+        </p>
+        <div class="form-group">
+          <label for="resetNewPass">Nuova password (min. 6 caratteri) *</label>
+          <input type="password" id="resetNewPass" minlength="6" class="form-control" required />
+        </div>
+        <div class="form-group" style="margin-top: 0.75rem;">
+          <label for="resetConfirmPass">Conferma nuova password *</label>
+          <input type="password" id="resetConfirmPass" minlength="6" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Salva Nuova Password</button>
+        <div id="resetFeedback"></div>
       </form>
     </section>
 
@@ -444,6 +473,23 @@
               <button type="submit" class="btn btn-primary btn-sm">Aggiorna Password</button>
             </div>
             <div id="passFeedback" style="grid-column: 1 / -1;"></div>
+          </form>
+        </div>
+
+        <div class="card-box" style="max-width: 640px;">
+          <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--accent-amber);">Email di Recupero Password</h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem;">
+            Indirizzo a cui vengono inviati i link di ripristino in caso di password dimenticata.
+          </p>
+          <form id="recoveryEmailForm" class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="recoveryEmailInput">Email di recupero *</label>
+              <input type="email" id="recoveryEmailInput" class="form-control" placeholder="info@merceriesempione.it" required />
+            </div>
+            <div style="display: flex; align-items: flex-end;">
+              <button type="submit" class="btn btn-outline btn-sm">Salva Email</button>
+            </div>
+            <div id="recoveryEmailFeedback" style="grid-column: 1 / -1;"></div>
           </form>
         </div>
       </div>

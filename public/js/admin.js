@@ -8,10 +8,68 @@ let currentMenu = null;
 document.addEventListener('DOMContentLoaded', () => {
   const loginForm = document.getElementById('loginForm');
   const logoutBtn = document.getElementById('logoutBtn');
+  const resetParams = new URLSearchParams(window.location.search);
+  const resetToken = (resetParams.get('reset') || '').trim();
 
-  if (authToken) {
+  if (resetParams.has('reset') && window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', window.location.pathname);
+  }
+
+  if (/^[a-f0-9]{64}$/.test(resetToken)) {
+    loginForm.style.display = 'none';
+    document.getElementById('resetPasswordForm').style.display = 'block';
+  } else if (authToken) {
     showDashboard();
   }
+
+  document.getElementById('forgotPasswordBtn').addEventListener('click', () => {
+    const box = document.getElementById('forgotBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  });
+
+  document.getElementById('sendResetEmailBtn').addEventListener('click', async () => {
+    const btn = document.getElementById('sendResetEmailBtn');
+    const fb = document.getElementById('forgotFeedback');
+    fb.innerHTML = '';
+    btn.disabled = true;
+    btn.textContent = 'Invio in corso...';
+    try {
+      const res = await fetch('/api/admin/forgot-password', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Impossibile inviare il link di reset.');
+      fb.innerHTML = `<div class="alert alert-success">${esc(data.message)}</div>`;
+    } catch (err) {
+      fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Invia Link di Reset via Email';
+    }
+  });
+
+  document.getElementById('resetPasswordForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('resetFeedback');
+    fb.innerHTML = '';
+    const newPassword = document.getElementById('resetNewPass').value;
+    const confirmPassword = document.getElementById('resetConfirmPass').value;
+    if (newPassword !== confirmPassword) {
+      fb.innerHTML = '<div class="alert alert-error">Le due password non coincidono.</div>';
+      return;
+    }
+    try {
+      const res = await fetch('/api/admin/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: resetToken, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Reset non riuscito.');
+      fb.innerHTML = '<div class="alert alert-success">Password aggiornata! Reindirizzamento al login...</div>';
+      setTimeout(() => { window.location.href = '/admin'; }, 1800);
+    } catch (err) {
+      fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+    }
+  });
 
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -94,9 +152,19 @@ async function showDashboard() {
   document.getElementById('mDate').value = today;
   document.getElementById('bDate').value = today;
 
-  await Promise.all([loadBookings(today), loadSettings(), loadAdminMenu(), loadAdminQr()]);
+  await Promise.all([loadBookings(today), loadSettings(), loadAdminMenu(), loadAdminQr(), loadRecoveryEmail()]);
   bindAdminForms();
   initSocialPublisher();
+}
+
+async function loadRecoveryEmail() {
+  try {
+    const data = await apiFetch('/api/admin/recovery-email');
+    const inp = document.getElementById('recoveryEmailInput');
+    if (inp && data.email) inp.value = data.email;
+  } catch {
+    // ignore
+  }
 }
 
 // --- Prenotazioni ---
@@ -578,6 +646,22 @@ function bindAdminForms() {
       e.target.reset();
       document.getElementById('mDate').value = document.getElementById('adminDateFilter').value || new Date().toISOString().split('T')[0];
       await loadBookings(document.getElementById('adminDateFilter').value);
+    } catch (err) {
+      fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+    }
+  });
+
+  document.getElementById('recoveryEmailForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('recoveryEmailFeedback');
+    fb.innerHTML = '';
+    const email = document.getElementById('recoveryEmailInput').value.trim();
+    try {
+      const data = await apiFetch('/api/admin/recovery-email', {
+        method: 'POST',
+        body: JSON.stringify({ email })
+      });
+      fb.innerHTML = `<div class="alert alert-success">Email di recupero aggiornata: ${esc(data.email)}</div>`;
     } catch (err) {
       fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
     }

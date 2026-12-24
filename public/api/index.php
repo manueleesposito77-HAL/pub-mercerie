@@ -1583,6 +1583,98 @@ if ($method === 'POST' && $route === '/admin/change-password') {
     pm_json_response(['updated' => true]);
 }
 
+function pm_get_admin_recovery_email(): string {
+    global $ADMIN_AUTH_FILE;
+    $auth = pm_read_json($ADMIN_AUTH_FILE, []);
+    $email = trim((string)($auth['recoveryEmail'] ?? ''));
+    return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : 'info@merceriesempione.it';
+}
+
+// GET / POST /api/admin/recovery-email
+if ($route === '/admin/recovery-email' && ($method === 'GET' || $method === 'POST')) {
+    pm_require_admin();
+    if ($method === 'GET') {
+        pm_json_response(['email' => pm_get_admin_recovery_email()]);
+    }
+    $body = pm_read_body();
+    $email = trim((string)($body['email'] ?? ''));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) {
+        pm_json_response(['error' => 'Inserisci un indirizzo email valido.'], 400);
+    }
+    $auth = pm_read_json($ADMIN_AUTH_FILE, []);
+    $auth['recoveryEmail'] = $email;
+    $auth['updatedAt'] = gmdate('c');
+    pm_write_json($ADMIN_AUTH_FILE, $auth);
+    pm_json_response(['saved' => true, 'email' => $email]);
+}
+
+// POST /api/admin/forgot-password
+if ($method === 'POST' && $route === '/admin/forgot-password') {
+    if (!pm_rate_limit_check('admin_forgot_pw', 3, 900, true)) {
+        header('Retry-After: 900');
+        pm_json_response(['error' => 'Troppe richieste di reset. Riprova tra 15 minuti.'], 429);
+    }
+    $recoveryEmail = pm_get_admin_recovery_email();
+    $rawToken = bin2hex(random_bytes(32));
+    $auth = pm_read_json($ADMIN_AUTH_FILE, []);
+    $auth['resetTokenHash'] = hash('sha256', $rawToken);
+    $auth['resetExpiresAt'] = time() + 900; // 15 minuti
+    pm_write_json($ADMIN_AUTH_FILE, $auth);
+
+    $resetUrl = pm_get_base_url() . '/admin?reset=' . $rawToken;
+    $subject = 'Reset Password Admin - Mercerie Bistrot Sempione';
+    $textBody = "Hai richiesto il reset della password per la Dashboard Admin.\r\n\r\n"
+        . "Apri questo link entro 15 minuti per impostare una nuova password:\r\n"
+        . $resetUrl . "\r\n\r\n"
+        . "Se non sei stato tu a richiederlo, ignora questa email.\r\n";
+
+    $headers = [
+        'From: Mercerie — Bistrot Sempione <info@merceriesempione.it>',
+        'Reply-To: info@merceriesempione.it',
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8'
+    ];
+    @mail($recoveryEmail, $subject, $textBody, implode("\r\n", $headers));
+
+    pm_json_response([
+        'sent' => true,
+        'message' => 'Se l\'email di recupero è configurata, è stato inviato un link di ripristino valido 15 minuti.'
+    ]);
+}
+
+// POST /api/admin/reset-password
+if ($method === 'POST' && $route === '/admin/reset-password') {
+    if (!pm_rate_limit_check('admin_reset_pw', 5, 900, true)) {
+        header('Retry-After: 900');
+        pm_json_response(['error' => 'Troppi tentativi di reset. Riprova tra 15 minuti.'], 429);
+    }
+    $body = pm_read_body();
+    $token = trim((string)($body['token'] ?? ''));
+    $newPassword = (string)($body['newPassword'] ?? '');
+
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+        pm_json_response(['error' => 'Link di reset non valido o scaduto.'], 400);
+    }
+    if (strlen($newPassword) < 6) {
+        pm_json_response(['error' => 'La nuova password deve avere almeno 6 caratteri.'], 400);
+    }
+
+    $auth = pm_read_json($ADMIN_AUTH_FILE, []);
+    $storedHash = (string)($auth['resetTokenHash'] ?? '');
+    $expiresAt = (int)($auth['resetExpiresAt'] ?? 0);
+
+    if ($storedHash === '' || $expiresAt < time() || !hash_equals($storedHash, hash('sha256', $token))) {
+        pm_json_response(['error' => 'Link di reset non valido o scaduto. Richiedine uno nuovo.'], 400);
+    }
+
+    unset($auth['resetTokenHash'], $auth['resetExpiresAt']);
+    pm_write_json($ADMIN_AUTH_FILE, $auth);
+
+    pm_save_admin_password($newPassword);
+    pm_rate_limit_clear('admin_login_fail');
+    pm_json_response(['reset' => true]);
+}
+
 // GET /api/admin/bookings
 if ($method === 'GET' && $route === '/admin/bookings') {
     pm_require_admin();
