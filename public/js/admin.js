@@ -365,7 +365,7 @@ function renderAdminMenu() {
             ${items
               .map(
                 (item, idx) => `
-              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:6px;">
+              <div data-preview-img="${esc(sp.image)}" data-preview-title="${esc(sp.title || 'Locandina Evento')}" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:6px; cursor:pointer;">
                 <div style="display:flex; align-items:center; gap:0.75rem; min-width: 200px; flex: 1;">
                   ${item.image ? `<img src="${esc(item.image)}" alt="" style="width:48px; height:48px; object-fit:cover; border-radius:4px; flex-shrink:0; border:1px solid var(--border-subtle);" />` : ''}
                   <div>
@@ -953,7 +953,7 @@ async function loadAdminSplashes() {
         const badgeCls = isExpired || !sp.active ? 'badge-bordeaux' : '';
         const isSplash = sp.isSplash !== false;
         return `
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:6px;">
+          <div data-preview-img="${esc(sp.image)}" data-preview-title="${esc(sp.title || 'Locandina Evento')}" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:6px; cursor:pointer;">
             <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:220px;">
               <img src="${esc(sp.image)}" alt="" style="width:56px; height:72px; object-fit:cover; border-radius:4px; border:1px solid var(--border-subtle);" />
               <div>
@@ -975,9 +975,30 @@ async function loadAdminSplashes() {
     box._splashList = list;
     if (!box.dataset.bound) {
       box.dataset.bound = '1';
+      const previewModal = document.getElementById('splashPreviewModal');
+      const closePreviewBtn = document.getElementById('closeSplashPreviewBtn');
+      if (closePreviewBtn && previewModal) {
+        closePreviewBtn.addEventListener('click', () => previewModal.classList.remove('open'));
+        previewModal.addEventListener('click', (ev) => {
+          if (ev.target === previewModal) previewModal.classList.remove('open');
+        });
+      }
       box.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action]');
-        if (!btn) return;
+        if (!btn) {
+          const card = e.target.closest('[data-preview-img]');
+          if (card && previewModal) {
+            const img = document.getElementById('splashPreviewImg');
+            const title = document.getElementById('splashPreviewTitle');
+            if (img) {
+              img.src = card.dataset.previewImg;
+              img.alt = card.dataset.previewTitle || '';
+            }
+            if (title) title.textContent = card.dataset.previewTitle || 'Anteprima Locandina';
+            previewModal.classList.add('open');
+          }
+          return;
+        }
         const id = btn.dataset.id;
         if (btn.dataset.action === 'edit-splash') {
           const sp = (box._splashList || []).find((x) => x.id === id);
