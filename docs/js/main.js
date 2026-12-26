@@ -653,6 +653,9 @@ async function initUpcomingEvents() {
     const events = data.events || [];
     if (!events.length) return;
 
+    document.querySelectorAll('.nav-events-item').forEach((el) => {
+      el.style.display = '';
+    });
     sec.style.display = '';
     grid.innerHTML = events
       .map((ev) => {
