@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollAnimations();
   initGalleryLightbox();
   initEnvironmentCarousel();
+  initEventSplash();
 });
 
 // --- Mobile Navigation ---
@@ -170,6 +171,14 @@ function initBookingSystem() {
         const errData = await res.json().catch(() => ({}));
         throw new Error(errData.error || 'Impossibile verificare la disponibilità.');
       }
+
+      const submitBtn = document.getElementById('bookSubmitBtn');
+      if (data.bookingsEnabled === false) {
+        slotsContainer.innerHTML = `<div class="alert alert-error" style="grid-column: 1 / -1; margin-top: 0;">${escapeHtml(data.disabledMessage || 'Le prenotazioni online sono momentaneamente sospese.')} <a href="tel:+393337442526" style="color: var(--accent-amber); text-decoration: underline;">Chiama +39 333 744 2526</a></div>`;
+        if (submitBtn) submitBtn.style.display = 'none';
+        return;
+      }
+      if (submitBtn) submitBtn.style.display = '';
 
       const visibleSlots = (data.slots || []).filter((slot) => slot && slot.time);
       if (!visibleSlots.length) {
@@ -570,6 +579,60 @@ function initEnvironmentCarousel() {
   }, { passive: true });
 
   startAuto();
+}
+
+// --- Splash Screen Evento (solo dopo Cookie Consent) ---
+function initEventSplash() {
+  const modal = document.getElementById('eventSplashModal');
+  if (!modal) return;
+
+  async function tryShowSplash() {
+    try {
+      const res = await fetch('/api/splash');
+      if (!res.ok) return;
+      const data = await res.json();
+      const sp = data.splash;
+      if (!sp || !sp.image) return;
+      if (sessionStorage.getItem(`pm_splash_closed_${sp.id}`)) return;
+
+      document.getElementById('splashImg').src = sp.image;
+      const titleEl = document.getElementById('splashTitle');
+      const subEl = document.getElementById('splashSubtitle');
+      if (sp.title) {
+        titleEl.textContent = sp.title;
+        titleEl.style.display = 'block';
+      }
+      if (sp.subtitle) {
+        subEl.textContent = sp.subtitle;
+        subEl.style.display = 'block';
+      }
+
+      const closeFn = () => {
+        modal.classList.remove('open');
+        sessionStorage.setItem(`pm_splash_closed_${sp.id}`, '1');
+      };
+      document.getElementById('closeSplashBtn').addEventListener('click', closeFn);
+      document.getElementById('splashOkBtn').addEventListener('click', closeFn);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeFn();
+      });
+
+      modal.classList.add('open');
+    } catch {
+      // ignore
+    }
+  }
+
+  if (localStorage.getItem('pm_cookie_consent')) {
+    tryShowSplash();
+  } else {
+    const waiter = setInterval(() => {
+      if (localStorage.getItem('pm_cookie_consent')) {
+        clearInterval(waiter);
+        setTimeout(tryShowSplash, 350);
+      }
+    }, 400);
+  }
 }
 
 // --- Fallback Statico per GitHub Pages ---

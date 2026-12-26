@@ -25,6 +25,8 @@
     "01:30"
   ],
   "occupancySlotsCount": 3,
+  "bookingsEnabled": true,
+  "bookingsDisabledMessage": "Le prenotazioni online sono momentaneamente sospese. Chiamaci al +39 333 744 2526.",
   "zoneCapacities": {
     "Sala Ingresso": 20,
     "Sala Interna": 20

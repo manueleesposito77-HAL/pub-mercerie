@@ -127,6 +127,7 @@ if (!is_dir($DATA_DIR)) {
 $MENU_FILE = $DATA_DIR . '/menu.json';
 $BOOKINGS_FILE = $DATA_DIR . '/bookings.json';
 $SETTINGS_FILE = $DATA_DIR . '/settings.json';
+$SPLASH_FILE = $DATA_DIR . '/splash.json';
 $ADMIN_AUTH_FILE = $DATA_DIR . '/admin_auth.json';
 $RATE_LIMIT_FILE = $DATA_DIR . '/rate_limit.json';
 $UPLOAD_DIR = $ROOT_DIR . '/uploads';
@@ -1258,6 +1259,14 @@ if ($method === 'GET' && $route === '/availability') {
 
     global $SETTINGS_FILE;
     $settings = pm_read_json($SETTINGS_FILE, []);
+    if (isset($settings['bookingsEnabled']) && $settings['bookingsEnabled'] === false) {
+        pm_json_response([
+            'date' => $date,
+            'bookingsEnabled' => false,
+            'disabledMessage' => (string)($settings['bookingsDisabledMessage'] ?? 'Le prenotazioni online sono momentaneamente sospese. Chiamaci al +39 333 744 2526.'),
+            'slots' => []
+        ]);
+    }
     $allowedZones = array_keys(isset($settings['zoneCapacities']) && is_array($settings['zoneCapacities']) && count($settings['zoneCapacities']) > 0
         ? $settings['zoneCapacities']
         : ['Sala Ingresso' => 20, 'Sala Interna' => 20]);
@@ -1278,6 +1287,23 @@ if ($method === 'GET' && $route === '/availability') {
     ]);
 }
 
+// GET /api/splash (restituisce la splash screen attiva e non scaduta)
+if ($method === 'GET' && $route === '/splash') {
+    global $SPLASH_FILE;
+    $list = pm_read_json($SPLASH_FILE, []);
+    $now = time();
+    $active = null;
+    foreach ($list as $item) {
+        if (!is_array($item) || empty($item['active']) || empty($item['image'])) continue;
+        $exp = !empty($item['expiresAt']) ? strtotime((string)$item['expiresAt']) : 0;
+        if ($exp === 0 || $exp > $now) {
+            $active = $item;
+            break;
+        }
+    }
+    pm_json_response(['splash' => $active]);
+}
+
 // GET /api/booking-token (token anti-bot / anti-CSRF con tempo minimo)
 if ($method === 'GET' && $route === '/booking-token') {
     pm_json_response([
@@ -1288,6 +1314,13 @@ if ($method === 'GET' && $route === '/booking-token') {
 
 // POST /api/bookings
 if ($method === 'POST' && $route === '/bookings') {
+    global $SETTINGS_FILE;
+    $settingsCheck = pm_read_json($SETTINGS_FILE, []);
+    if (isset($settingsCheck['bookingsEnabled']) && $settingsCheck['bookingsEnabled'] === false) {
+        pm_json_response([
+            'error' => (string)($settingsCheck['bookingsDisabledMessage'] ?? 'Le prenotazioni online sono momentaneamente sospese.')
+        ], 403);
+    }
     // 1. Verifica Origin / Referer (anti-CSRF cross-site)
     if (!pm_is_allowed_origin()) {
         pm_json_response(['error' => 'Richiesta non autorizzata (origine non valida).'], 403);
@@ -1834,6 +1867,12 @@ if ($method === 'PUT' && $route === '/admin/settings') {
     if (!empty($body['occupancySlotsCount'])) {
         $settings['occupancySlotsCount'] = max(1, (int)$body['occupancySlotsCount']);
     }
+    if (array_key_exists('bookingsEnabled', $body)) {
+        $settings['bookingsEnabled'] = (bool)$body['bookingsEnabled'];
+    }
+    if (isset($body['bookingsDisabledMessage'])) {
+        $settings['bookingsDisabledMessage'] = trim((string)$body['bookingsDisabledMessage']);
+    }
     unset($settings['adminPasswordHash']);
     pm_write_json($SETTINGS_FILE, $settings);
     pm_json_response($settings);
@@ -1910,6 +1949,62 @@ if ($method === 'DELETE' && $route === '/admin/blocks') {
     unset($settings['adminPasswordHash']);
     pm_write_json($SETTINGS_FILE, $settings);
     pm_json_response($settings);
+}
+
+// --- API Admin Splash Screen ---
+if ($route === '/admin/splash') {
+    pm_require_admin();
+    global $SPLASH_FILE;
+    if ($method === 'GET') {
+        pm_json_response(['splashes' => pm_read_json($SPLASH_FILE, [])]);
+    }
+    if ($method === 'POST') {
+        $body = pm_read_body();
+        $image = (string)($body['image'] ?? '');
+        $title = trim((string)($body['title'] ?? ''));
+        $subtitle = trim((string)($body['subtitle'] ?? ''));
+        $expiresAt = trim((string)($body['expiresAt'] ?? ''));
+        if ($image === '' || $expiresAt === '') {
+            pm_json_response(['error' => 'Immagine locandina e data di scadenza sono obbligatorie.'], 400);
+        }
+        $list = pm_read_json($SPLASH_FILE, []);
+        $newItem = [
+            'id' => 'SP-' . strtoupper(bin2hex(random_bytes(3))),
+            'title' => $title,
+            'subtitle' => $subtitle,
+            'image' => $image,
+            'expiresAt' => $expiresAt,
+            'active' => true,
+            'createdAt' => gmdate('c')
+        ];
+        array_unshift($list, $newItem);
+        pm_write_json($SPLASH_FILE, $list);
+        pm_json_response(['splash' => $newItem], 201);
+    }
+}
+
+if (preg_match('#^/admin/splash/([^/]+)$#', $route, $m)) {
+    pm_require_admin();
+    global $SPLASH_FILE;
+    $id = rawurldecode($m[1]);
+    $list = pm_read_json($SPLASH_FILE, []);
+    if ($method === 'PATCH') {
+        $body = pm_read_body();
+        foreach ($list as $idx => $it) {
+            if (($it['id'] ?? '') === $id && array_key_exists('active', $body)) {
+                $list[$idx]['active'] = (bool)$body['active'];
+            }
+        }
+        pm_write_json($SPLASH_FILE, $list);
+        pm_json_response(['updated' => true]);
+    }
+    if ($method === 'DELETE') {
+        $list = array_values(array_filter($list, function ($it) use ($id): bool {
+            return ($it['id'] ?? '') !== $id;
+        }));
+        pm_write_json($SPLASH_FILE, $list);
+        pm_json_response(['deleted' => true]);
+    }
 }
 
 // PUT /api/admin/menu

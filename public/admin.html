@@ -137,6 +137,7 @@
         <button class="tab-btn active" data-panel="panelBookings">Prenotazioni</button>
         <button class="tab-btn" data-panel="panelBlocks">Blocchi &amp; Capienze</button>
         <button class="tab-btn" data-panel="panelMenu">Gestione Menu</button>
+        <button class="tab-btn" data-panel="panelSplash">Splash / Eventi</button>
         <button class="tab-btn" data-panel="panelSocial">Social Publisher</button>
         <button class="tab-btn" data-panel="panelQr">QR Code Tavoli</button>
         <button class="tab-btn" data-panel="panelSecurity">Sicurezza</button>
@@ -248,6 +249,24 @@
 
       <!-- PANEL 2: BLOCCHI & CAPIENZE -->
       <div id="panelBlocks" class="admin-panel">
+        <div class="card-box">
+          <h3 style="font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--accent-amber);">Stato Prenotazioni Online</h3>
+          <form id="bookingsStatusForm" class="form-grid">
+            <label style="display: inline-flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; font-weight: 600; cursor: pointer;">
+              <input type="checkbox" id="bookingsEnabledToggle" checked style="width: 18px; height: 18px;" />
+              Prenotazioni Online Attive (deseleziona per disattivarle sul sito)
+            </label>
+            <div class="form-group">
+              <label for="bookingsDisabledMsg">Messaggio mostrato quando disattivate</label>
+              <input type="text" id="bookingsDisabledMsg" class="form-control" value="Le prenotazioni online sono momentaneamente sospese. Chiamaci al +39 333 744 2526." />
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary btn-sm">Salva Stato Prenotazioni</button>
+            </div>
+            <div id="bookingsStatusFeedback"></div>
+          </form>
+        </div>
+
         <div class="form-grid form-grid-2">
           <div class="card-box">
             <h3 style="font-size: 1.2rem; margin-bottom: 1rem; color: var(--accent-amber);">Blocca Data o Fascia Oraria</h3>
@@ -365,7 +384,44 @@
         <div id="adminMenuSections"></div>
       </div>
 
-      <!-- PANEL 4: SOCIAL PUBLISHER -->
+      <!-- PANEL 4: SPLASH / EVENTI -->
+      <div id="panelSplash" class="admin-panel">
+        <div class="card-box">
+          <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--accent-amber);">+ Nuova Splash Screen Evento (Homepage)</h3>
+          <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem;">
+            La locandina comparirà all'apertura della Home solo dopo l'accettazione/chiusura del banner Cookie e fino alla data di scadenza.
+          </p>
+          <form id="splashForm" class="form-grid form-grid-2">
+            <div class="form-group">
+              <label for="spImageFile">Locandina Evento *</label>
+              <input type="file" id="spImageFile" accept="image/*" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="spExpiresAt">Scadenza (Data e Ora) *</label>
+              <input type="datetime-local" id="spExpiresAt" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label for="spTitle">Titolo Evento (opzionale)</label>
+              <input type="text" id="spTitle" class="form-control" placeholder="Es. Serata Live / Big Match" />
+            </div>
+            <div class="form-group">
+              <label for="spSubtitle">Sottotitolo / Dettagli (opzionale)</label>
+              <input type="text" id="spSubtitle" class="form-control" placeholder="Es. Venerdì dalle 21:00 · Via Maiella 9" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-primary btn-sm">Pubblica Splash Screen</button>
+            </div>
+            <div id="splashFeedback" style="grid-column: 1 / -1;"></div>
+          </form>
+        </div>
+
+        <div class="card-box">
+          <h3 style="font-size: 1.2rem; margin-bottom: 1rem;">Splash Screen Configurate</h3>
+          <div id="splashList" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+        </div>
+      </div>
+
+      <!-- PANEL 5: SOCIAL PUBLISHER -->
       <div id="panelSocial" class="admin-panel">
         <div class="form-grid form-grid-2">
           <div class="card-box">

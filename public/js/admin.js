@@ -152,7 +152,7 @@ async function showDashboard() {
   document.getElementById('mDate').value = today;
   document.getElementById('bDate').value = today;
 
-  await Promise.all([loadBookings(today), loadSettings(), loadAdminMenu(), loadAdminQr(), loadRecoveryEmail()]);
+  await Promise.all([loadBookings(today), loadSettings(), loadAdminMenu(), loadAdminQr(), loadRecoveryEmail(), loadAdminSplashes()]);
   bindAdminForms();
   initSocialPublisher();
 }
@@ -287,6 +287,11 @@ function makeTableSortable(selector) {
 // --- Impostazioni, Blocchi & Menu ---
 async function loadSettings() {
   const settings = await apiFetch('/api/admin/settings');
+  const toggleEl = document.getElementById('bookingsEnabledToggle');
+  const msgEl = document.getElementById('bookingsDisabledMsg');
+  if (toggleEl) toggleEl.checked = settings.bookingsEnabled !== false;
+  if (msgEl && settings.bookingsDisabledMessage) msgEl.value = settings.bookingsDisabledMessage;
+
   const caps = settings.zoneCapacities || {};
   document.getElementById('capInterno').value = caps['Sala Ingresso'] ?? 20;
   document.getElementById('capBancone').value = caps['Sala Interna'] ?? 20;
@@ -710,6 +715,52 @@ function bindAdminForms() {
     await loadSettings();
   });
 
+  document.getElementById('bookingsStatusForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('bookingsStatusFeedback');
+    fb.innerHTML = '';
+    try {
+      await apiFetch('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+          bookingsEnabled: document.getElementById('bookingsEnabledToggle').checked,
+          bookingsDisabledMessage: document.getElementById('bookingsDisabledMsg').value.trim()
+        })
+      });
+      fb.innerHTML = '<div class="alert alert-success">Stato prenotazioni aggiornato.</div>';
+    } catch (err) {
+      fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+    }
+  });
+
+  document.getElementById('splashForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fb = document.getElementById('splashFeedback');
+    fb.innerHTML = '';
+    const file = document.getElementById('spImageFile').files[0];
+    if (!file) {
+      fb.innerHTML = '<div class="alert alert-error">Seleziona un\'immagine locandina.</div>';
+      return;
+    }
+    try {
+      const image = await resizeImageFileToDataUrl(file, 900, 0.84);
+      await apiFetch('/api/admin/splash', {
+        method: 'POST',
+        body: JSON.stringify({
+          image,
+          title: document.getElementById('spTitle').value.trim(),
+          subtitle: document.getElementById('spSubtitle').value.trim(),
+          expiresAt: document.getElementById('spExpiresAt').value
+        })
+      });
+      fb.innerHTML = '<div class="alert alert-success">Splash screen pubblicata!</div>';
+      e.target.reset();
+      await loadAdminSplashes();
+    } catch (err) {
+      fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
+    }
+  });
+
   document.getElementById('capacitiesForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     await apiFetch('/api/admin/settings', {
@@ -871,6 +922,66 @@ function esc(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+async function loadAdminSplashes() {
+  const box = document.getElementById('splashList');
+  if (!box) return;
+  try {
+    const data = await apiFetch('/api/admin/splash');
+    const list = data.splashes || [];
+    if (!list.length) {
+      box.innerHTML = '<p style="color: var(--text-secondary);">Nessuna splash screen configurata.</p>';
+      return;
+    }
+    const now = Date.now();
+    box.innerHTML = list
+      .map((sp) => {
+        const expMs = sp.expiresAt ? new Date(sp.expiresAt).getTime() : 0;
+        const isExpired = expMs > 0 && expMs <= now;
+        const statusLabel = isExpired ? 'Scaduta' : (sp.active ? 'Attiva' : 'Disattivata');
+        const badgeCls = isExpired || !sp.active ? 'badge-bordeaux' : '';
+        return `
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:6px;">
+            <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:220px;">
+              <img src="${esc(sp.image)}" alt="" style="width:56px; height:72px; object-fit:cover; border-radius:4px; border:1px solid var(--border-subtle);" />
+              <div>
+                <strong>${esc(sp.title || 'Locandina Evento')}</strong> <span class="badge ${badgeCls}">${statusLabel}</span>
+                <div style="font-size:0.8rem; color: var(--text-secondary);">Scade: ${esc(sp.expiresAt || 'Mai')}</div>
+                ${sp.subtitle ? `<div style="font-size:0.8rem; color: var(--text-muted);">${esc(sp.subtitle)}</div>` : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:0.45rem;">
+              <button type="button" class="btn btn-outline btn-sm" data-action="toggle-splash" data-id="${esc(sp.id)}" data-active="${sp.active ? '1' : '0'}">${sp.active ? 'Disattiva' : 'Attiva'}</button>
+              <button type="button" class="btn btn-bordeaux btn-sm" data-action="delete-splash" data-id="${esc(sp.id)}">Elimina</button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    if (!box.dataset.bound) {
+      box.dataset.bound = '1';
+      box.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (btn.dataset.action === 'toggle-splash') {
+          await apiFetch(`/api/admin/splash/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ active: btn.dataset.active !== '1' })
+          });
+          await loadAdminSplashes();
+        } else if (btn.dataset.action === 'delete-splash') {
+          if (!confirm('Eliminare questa splash screen?')) return;
+          await apiFetch(`/api/admin/splash/${encodeURIComponent(id)}`, { method: 'DELETE' });
+          await loadAdminSplashes();
+        }
+      });
+    }
+  } catch {
+    box.innerHTML = '<p style="color: var(--text-secondary);">Impossibile caricare le splash screen.</p>';
+  }
 }
 
 // --- Social Publisher (Anteprima Live 1080x1350 + Pubblicazione API Meta) ---
