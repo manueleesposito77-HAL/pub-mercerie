@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initGalleryLightbox();
   initEnvironmentCarousel();
   initEventSplash();
+  initUpcomingEvents();
 });
 
 // --- Mobile Navigation ---
@@ -632,6 +633,61 @@ function initEventSplash() {
         setTimeout(tryShowSplash, 350);
       }
     }, 400);
+  }
+}
+
+// --- Sezione Prossimi Eventi ---
+async function initUpcomingEvents() {
+  const sec = document.getElementById('prossimi-eventi');
+  const grid = document.getElementById('eventsGrid');
+  if (!sec || !grid) return;
+
+  try {
+    const res = await fetch('/api/events');
+    if (!res.ok) return;
+    const data = await res.json();
+    const events = data.events || [];
+    if (!events.length) return;
+
+    sec.style.display = '';
+    grid.innerHTML = events
+      .map((ev) => {
+        const when = ev.startsAt ? `Dal ${escapeHtml(ev.startsAt.replace('T', ' '))}` : `Fino al ${escapeHtml((ev.expiresAt || '').replace('T', ' '))}`;
+        return `
+          <article class="menu-card" style="cursor: pointer;" data-event-img="${escapeHtml(ev.image)}" data-event-title="${escapeHtml(ev.title || 'Evento Mercerie')}">
+            <div class="menu-card-row">
+              <div class="menu-card-thumb" style="width: 110px; height: 140px;">
+                <img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.title || 'Locandina evento')}" loading="lazy" decoding="async" />
+              </div>
+              <div class="menu-card-body">
+                <div class="menu-card-head">
+                  <h3 class="menu-card-title">${escapeHtml(ev.title || 'Evento da Mercerie')}</h3>
+                </div>
+                <div class="menu-card-meta"><span class="badge">${when}</span></div>
+                ${ev.subtitle ? `<p class="menu-card-desc">${escapeHtml(ev.subtitle)}</p>` : ''}
+                <p style="font-size: 0.78rem; color: var(--accent-amber); margin-top: auto;">Clicca per ingrandire la locandina →</p>
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    grid.addEventListener('click', (e) => {
+      const card = e.target.closest('article[data-event-img]');
+      if (!card) return;
+      const modal = document.getElementById('galleryLightbox');
+      const lbImg = document.getElementById('lbImage');
+      const lbCap = document.getElementById('lbCaption');
+      if (modal && lbImg) {
+        lbImg.src = card.dataset.eventImg;
+        lbImg.alt = card.dataset.eventTitle || '';
+        if (lbCap) lbCap.textContent = card.dataset.eventTitle || '';
+        modal.classList.add('open');
+      }
+    });
+  } catch {
+    // ignore
   }
 }
 

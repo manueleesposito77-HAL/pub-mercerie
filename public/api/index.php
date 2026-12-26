@@ -1287,7 +1287,7 @@ if ($method === 'GET' && $route === '/availability') {
     ]);
 }
 
-// GET /api/splash (restituisce la splash screen attiva e non scaduta)
+// GET /api/splash (restituisce il primo evento attivo con isSplash=true e nella finestra startsAt..expiresAt)
 if ($method === 'GET' && $route === '/splash') {
     global $SPLASH_FILE;
     $list = pm_read_json($SPLASH_FILE, []);
@@ -1295,6 +1295,8 @@ if ($method === 'GET' && $route === '/splash') {
     $active = null;
     foreach ($list as $item) {
         if (!is_array($item) || empty($item['active']) || empty($item['image'])) continue;
+        $isSplash = !array_key_exists('isSplash', $item) || !empty($item['isSplash']);
+        if (!$isSplash) continue;
         $start = !empty($item['startsAt']) ? strtotime((string)$item['startsAt']) : 0;
         if ($start > 0 && $start > $now) continue;
         $exp = !empty($item['expiresAt']) ? strtotime((string)$item['expiresAt']) : 0;
@@ -1304,6 +1306,19 @@ if ($method === 'GET' && $route === '/splash') {
         }
     }
     pm_json_response(['splash' => $active]);
+}
+
+// GET /api/events (restituisce tutti gli eventi attivi e non scaduti, in corso o programmati)
+if ($method === 'GET' && $route === '/events') {
+    global $SPLASH_FILE;
+    $list = pm_read_json($SPLASH_FILE, []);
+    $now = time();
+    $events = array_values(array_filter($list, function ($item) use ($now): bool {
+        if (!is_array($item) || empty($item['active']) || empty($item['image'])) return false;
+        $exp = !empty($item['expiresAt']) ? strtotime((string)$item['expiresAt']) : 0;
+        return ($exp === 0 || $exp > $now);
+    }));
+    pm_json_response(['events' => $events]);
 }
 
 // GET /api/booking-token (token anti-bot / anti-CSRF con tempo minimo)
@@ -1978,6 +1993,7 @@ if ($route === '/admin/splash') {
             'image' => $image,
             'startsAt' => $startsAt,
             'expiresAt' => $expiresAt,
+            'isSplash' => array_key_exists('isSplash', $body) ? (bool)$body['isSplash'] : true,
             'active' => true,
             'createdAt' => gmdate('c')
         ];
@@ -1997,6 +2013,7 @@ if (preg_match('#^/admin/splash/([^/]+)$#', $route, $m)) {
         foreach ($list as $idx => $it) {
             if (($it['id'] ?? '') === $id) {
                 if (array_key_exists('active', $body)) $list[$idx]['active'] = (bool)$body['active'];
+                if (array_key_exists('isSplash', $body)) $list[$idx]['isSplash'] = (bool)$body['isSplash'];
                 if (array_key_exists('title', $body)) $list[$idx]['title'] = trim((string)$body['title']);
                 if (array_key_exists('subtitle', $body)) $list[$idx]['subtitle'] = trim((string)$body['subtitle']);
                 if (array_key_exists('startsAt', $body)) $list[$idx]['startsAt'] = trim((string)$body['startsAt']);

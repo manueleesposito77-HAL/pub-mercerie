@@ -137,7 +137,7 @@
         <button class="tab-btn active" data-panel="panelBookings">Prenotazioni</button>
         <button class="tab-btn" data-panel="panelBlocks">Blocchi &amp; Capienze</button>
         <button class="tab-btn" data-panel="panelMenu">Gestione Menu</button>
-        <button class="tab-btn" data-panel="panelSplash">Splash / Eventi</button>
+        <button class="tab-btn" data-panel="panelSplash">Eventi &amp; Splash</button>
         <button class="tab-btn" data-panel="panelSocial">Social Publisher</button>
         <button class="tab-btn" data-panel="panelQr">QR Code Tavoli</button>
         <button class="tab-btn" data-panel="panelSecurity">Sicurezza</button>
@@ -387,9 +387,9 @@
       <!-- PANEL 4: SPLASH / EVENTI -->
       <div id="panelSplash" class="admin-panel">
         <div class="card-box">
-          <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--accent-amber);">+ Nuova Splash Screen Evento (Homepage)</h3>
+          <h3 style="font-size: 1.25rem; margin-bottom: 0.5rem; color: var(--accent-amber);">+ Nuovo Evento / Splash Screen</h3>
           <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 1.25rem;">
-            La locandina comparirà all'apertura della Home solo dopo l'accettazione/chiusura del banner Cookie e fino alla data di scadenza.
+            L'evento apparirà nella sezione <strong>Prossimi Eventi</strong> fino alla scadenza. Se spunti <em>Mostra come Splash</em>, comparirà anche come locandina all'apertura della Home (dopo il banner Cookie).
           </p>
           <form id="splashForm" class="form-grid form-grid-2">
             <div class="form-group">
@@ -412,8 +412,14 @@
               <label for="spSubtitle">Sottotitolo / Dettagli (opzionale)</label>
               <input type="text" id="spSubtitle" class="form-control" placeholder="Es. Venerdì dalle 21:00 · Via Maiella 9" />
             </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label style="display: inline-flex; align-items: center; gap: 0.55rem; cursor: pointer; font-weight: 600;">
+                <input type="checkbox" id="spIsSplash" checked style="width: 17px; height: 17px;" />
+                Mostra anche come Splash Screen all'apertura della Home
+              </label>
+            </div>
             <div style="grid-column: 1 / -1;">
-              <button type="submit" class="btn btn-primary btn-sm">Pubblica Splash Screen</button>
+              <button type="submit" class="btn btn-primary btn-sm">Pubblica Evento</button>
             </div>
             <div id="splashFeedback" style="grid-column: 1 / -1;"></div>
           </form>
@@ -643,6 +649,10 @@
           <label for="editSpImageFile">Sostituisci Locandina (opzionale)</label>
           <input type="file" id="editSpImageFile" accept="image/*" class="form-control" />
         </div>
+        <label style="display: inline-flex; align-items: center; gap: 0.55rem; cursor: pointer; font-weight: 600; font-size: 0.9rem;">
+          <input type="checkbox" id="editSpIsSplash" style="width: 17px; height: 17px;" />
+          Mostra anche come Splash Screen all'apertura della Home
+        </label>
         <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.5rem;">
           <button type="button" id="closeEditSplashBtn" class="btn btn-outline btn-sm">Annulla</button>
           <button type="submit" class="btn btn-primary btn-sm">Salva Modifiche</button>

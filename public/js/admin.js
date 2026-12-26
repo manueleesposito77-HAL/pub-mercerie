@@ -757,10 +757,11 @@ function bindAdminForms() {
           title: document.getElementById('spTitle').value.trim(),
           subtitle: document.getElementById('spSubtitle').value.trim(),
           startsAt,
-          expiresAt
+          expiresAt,
+          isSplash: document.getElementById('spIsSplash').checked
         })
       });
-      fb.innerHTML = '<div class="alert alert-success">Splash screen pubblicata!</div>';
+      fb.innerHTML = '<div class="alert alert-success">Evento pubblicato!</div>';
       e.target.reset();
       await loadAdminSplashes();
     } catch (err) {
@@ -950,12 +951,13 @@ async function loadAdminSplashes() {
         const isExpired = expMs > 0 && expMs <= now;
         const statusLabel = isExpired ? 'Scaduta' : (!sp.active ? 'Disattivata' : (isScheduled ? 'Programmata' : 'Attiva'));
         const badgeCls = isExpired || !sp.active ? 'badge-bordeaux' : '';
+        const isSplash = sp.isSplash !== false;
         return `
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:6px;">
             <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:220px;">
               <img src="${esc(sp.image)}" alt="" style="width:56px; height:72px; object-fit:cover; border-radius:4px; border:1px solid var(--border-subtle);" />
               <div>
-                <strong>${esc(sp.title || 'Locandina Evento')}</strong> <span class="badge ${badgeCls}">${statusLabel}</span>
+                <strong>${esc(sp.title || 'Locandina Evento')}</strong> <span class="badge ${badgeCls}">${statusLabel}</span> ${isSplash ? '<span class="badge">Splash</span>' : ''}
                 <div style="font-size:0.8rem; color: var(--text-secondary);">${sp.startsAt ? `Inizio: ${esc(sp.startsAt)} · ` : ''}Scade: ${esc(sp.expiresAt || 'Mai')}</div>
                 ${sp.subtitle ? `<div style="font-size:0.8rem; color: var(--text-muted);">${esc(sp.subtitle)}</div>` : ''}
               </div>
@@ -985,6 +987,7 @@ async function loadAdminSplashes() {
           document.getElementById('editSpSubtitle').value = sp.subtitle || '';
           document.getElementById('editSpStartsAt').value = sp.startsAt || '';
           document.getElementById('editSpExpiresAt').value = sp.expiresAt || '';
+          document.getElementById('editSpIsSplash').checked = sp.isSplash !== false;
           document.getElementById('editSpImageFile').value = '';
           document.getElementById('editSplashModal').classList.add('open');
         } else if (btn.dataset.action === 'toggle-splash') {
@@ -1018,7 +1021,8 @@ async function loadAdminSplashes() {
           title: document.getElementById('editSpTitle').value.trim(),
           subtitle: document.getElementById('editSpSubtitle').value.trim(),
           startsAt,
-          expiresAt
+          expiresAt,
+          isSplash: document.getElementById('editSpIsSplash').checked
         };
         const file = document.getElementById('editSpImageFile').files[0];
         if (file) {
