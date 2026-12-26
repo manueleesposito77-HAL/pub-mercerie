@@ -657,6 +657,12 @@ async function initUpcomingEvents() {
       el.style.display = '';
     });
     sec.style.display = '';
+    const visibleSections = Array.from(document.querySelectorAll('main > section.section')).filter(
+      (s) => s.style.display !== 'none'
+    );
+    visibleSections.forEach((s, idx) => {
+      s.classList.toggle('section-alt', idx % 2 === 1);
+    });
     grid.innerHTML = events
       .map((ev) => {
         const when = ev.startsAt ? `Dal ${escapeHtml(ev.startsAt.replace('T', ' '))}` : `Fino al ${escapeHtml((ev.expiresAt || '').replace('T', ' '))}`;
