@@ -960,7 +960,8 @@ async function loadAdminSplashes() {
                 ${sp.subtitle ? `<div style="font-size:0.8rem; color: var(--text-muted);">${esc(sp.subtitle)}</div>` : ''}
               </div>
             </div>
-            <div style="display:flex; gap:0.45rem;">
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" data-action="edit-splash" data-id="${esc(sp.id)}">Modifica</button>
               <button type="button" class="btn btn-outline btn-sm" data-action="toggle-splash" data-id="${esc(sp.id)}" data-active="${sp.active ? '1' : '0'}">${sp.active ? 'Disattiva' : 'Attiva'}</button>
               <button type="button" class="btn btn-bordeaux btn-sm" data-action="delete-splash" data-id="${esc(sp.id)}">Elimina</button>
             </div>
@@ -969,13 +970,24 @@ async function loadAdminSplashes() {
       })
       .join('');
 
+    box._splashList = list;
     if (!box.dataset.bound) {
       box.dataset.bound = '1';
       box.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
         const id = btn.dataset.id;
-        if (btn.dataset.action === 'toggle-splash') {
+        if (btn.dataset.action === 'edit-splash') {
+          const sp = (box._splashList || []).find((x) => x.id === id);
+          if (!sp) return;
+          document.getElementById('editSpId').value = sp.id;
+          document.getElementById('editSpTitle').value = sp.title || '';
+          document.getElementById('editSpSubtitle').value = sp.subtitle || '';
+          document.getElementById('editSpStartsAt').value = sp.startsAt || '';
+          document.getElementById('editSpExpiresAt').value = sp.expiresAt || '';
+          document.getElementById('editSpImageFile').value = '';
+          document.getElementById('editSplashModal').classList.add('open');
+        } else if (btn.dataset.action === 'toggle-splash') {
           await apiFetch(`/api/admin/splash/${encodeURIComponent(id)}`, {
             method: 'PATCH',
             body: JSON.stringify({ active: btn.dataset.active !== '1' })
@@ -986,6 +998,38 @@ async function loadAdminSplashes() {
           await apiFetch(`/api/admin/splash/${encodeURIComponent(id)}`, { method: 'DELETE' });
           await loadAdminSplashes();
         }
+      });
+
+      const editSpModal = document.getElementById('editSplashModal');
+      document.getElementById('closeEditSplashBtn').addEventListener('click', () => editSpModal.classList.remove('open'));
+      editSpModal.addEventListener('click', (e) => {
+        if (e.target === editSpModal) editSpModal.classList.remove('open');
+      });
+      document.getElementById('editSplashForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editSpId').value;
+        const startsAt = document.getElementById('editSpStartsAt').value;
+        const expiresAt = document.getElementById('editSpExpiresAt').value;
+        if (startsAt && expiresAt && new Date(startsAt) >= new Date(expiresAt)) {
+          alert('La data di inizio deve essere precedente alla scadenza.');
+          return;
+        }
+        const payload = {
+          title: document.getElementById('editSpTitle').value.trim(),
+          subtitle: document.getElementById('editSpSubtitle').value.trim(),
+          startsAt,
+          expiresAt
+        };
+        const file = document.getElementById('editSpImageFile').files[0];
+        if (file) {
+          payload.image = await resizeImageFileToDataUrl(file, 900, 0.84);
+        }
+        await apiFetch(`/api/admin/splash/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(payload)
+        });
+        editSpModal.classList.remove('open');
+        await loadAdminSplashes();
       });
     }
   } catch {

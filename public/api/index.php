@@ -1995,8 +1995,13 @@ if (preg_match('#^/admin/splash/([^/]+)$#', $route, $m)) {
     if ($method === 'PATCH') {
         $body = pm_read_body();
         foreach ($list as $idx => $it) {
-            if (($it['id'] ?? '') === $id && array_key_exists('active', $body)) {
-                $list[$idx]['active'] = (bool)$body['active'];
+            if (($it['id'] ?? '') === $id) {
+                if (array_key_exists('active', $body)) $list[$idx]['active'] = (bool)$body['active'];
+                if (array_key_exists('title', $body)) $list[$idx]['title'] = trim((string)$body['title']);
+                if (array_key_exists('subtitle', $body)) $list[$idx]['subtitle'] = trim((string)$body['subtitle']);
+                if (array_key_exists('startsAt', $body)) $list[$idx]['startsAt'] = trim((string)$body['startsAt']);
+                if (!empty($body['expiresAt'])) $list[$idx]['expiresAt'] = trim((string)$body['expiresAt']);
+                if (!empty($body['image'])) $list[$idx]['image'] = (string)$body['image'];
             }
         }
         pm_write_json($SPLASH_FILE, $list);
