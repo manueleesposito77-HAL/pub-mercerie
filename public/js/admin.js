@@ -743,6 +743,12 @@ function bindAdminForms() {
       return;
     }
     try {
+      const startsAt = document.getElementById('spStartsAt').value;
+      const expiresAt = document.getElementById('spExpiresAt').value;
+      if (startsAt && expiresAt && new Date(startsAt) >= new Date(expiresAt)) {
+        fb.innerHTML = '<div class="alert alert-error">La data di inizio deve essere precedente alla scadenza.</div>';
+        return;
+      }
       const image = await resizeImageFileToDataUrl(file, 900, 0.84);
       await apiFetch('/api/admin/splash', {
         method: 'POST',
@@ -750,7 +756,8 @@ function bindAdminForms() {
           image,
           title: document.getElementById('spTitle').value.trim(),
           subtitle: document.getElementById('spSubtitle').value.trim(),
-          expiresAt: document.getElementById('spExpiresAt').value
+          startsAt,
+          expiresAt
         })
       });
       fb.innerHTML = '<div class="alert alert-success">Splash screen pubblicata!</div>';
@@ -937,9 +944,11 @@ async function loadAdminSplashes() {
     const now = Date.now();
     box.innerHTML = list
       .map((sp) => {
+        const startMs = sp.startsAt ? new Date(sp.startsAt).getTime() : 0;
         const expMs = sp.expiresAt ? new Date(sp.expiresAt).getTime() : 0;
+        const isScheduled = startMs > 0 && startMs > now;
         const isExpired = expMs > 0 && expMs <= now;
-        const statusLabel = isExpired ? 'Scaduta' : (sp.active ? 'Attiva' : 'Disattivata');
+        const statusLabel = isExpired ? 'Scaduta' : (!sp.active ? 'Disattivata' : (isScheduled ? 'Programmata' : 'Attiva'));
         const badgeCls = isExpired || !sp.active ? 'badge-bordeaux' : '';
         return `
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.75rem; background:var(--bg-primary); border:1px solid var(--border-subtle); border-radius:6px;">
@@ -947,7 +956,7 @@ async function loadAdminSplashes() {
               <img src="${esc(sp.image)}" alt="" style="width:56px; height:72px; object-fit:cover; border-radius:4px; border:1px solid var(--border-subtle);" />
               <div>
                 <strong>${esc(sp.title || 'Locandina Evento')}</strong> <span class="badge ${badgeCls}">${statusLabel}</span>
-                <div style="font-size:0.8rem; color: var(--text-secondary);">Scade: ${esc(sp.expiresAt || 'Mai')}</div>
+                <div style="font-size:0.8rem; color: var(--text-secondary);">${sp.startsAt ? `Inizio: ${esc(sp.startsAt)} · ` : ''}Scade: ${esc(sp.expiresAt || 'Mai')}</div>
                 ${sp.subtitle ? `<div style="font-size:0.8rem; color: var(--text-muted);">${esc(sp.subtitle)}</div>` : ''}
               </div>
             </div>

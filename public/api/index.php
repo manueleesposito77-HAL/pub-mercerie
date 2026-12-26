@@ -1295,6 +1295,8 @@ if ($method === 'GET' && $route === '/splash') {
     $active = null;
     foreach ($list as $item) {
         if (!is_array($item) || empty($item['active']) || empty($item['image'])) continue;
+        $start = !empty($item['startsAt']) ? strtotime((string)$item['startsAt']) : 0;
+        if ($start > 0 && $start > $now) continue;
         $exp = !empty($item['expiresAt']) ? strtotime((string)$item['expiresAt']) : 0;
         if ($exp === 0 || $exp > $now) {
             $active = $item;
@@ -1963,6 +1965,7 @@ if ($route === '/admin/splash') {
         $image = (string)($body['image'] ?? '');
         $title = trim((string)($body['title'] ?? ''));
         $subtitle = trim((string)($body['subtitle'] ?? ''));
+        $startsAt = trim((string)($body['startsAt'] ?? ''));
         $expiresAt = trim((string)($body['expiresAt'] ?? ''));
         if ($image === '' || $expiresAt === '') {
             pm_json_response(['error' => 'Immagine locandina e data di scadenza sono obbligatorie.'], 400);
@@ -1973,6 +1976,7 @@ if ($route === '/admin/splash') {
             'title' => $title,
             'subtitle' => $subtitle,
             'image' => $image,
+            'startsAt' => $startsAt,
             'expiresAt' => $expiresAt,
             'active' => true,
             'createdAt' => gmdate('c')
