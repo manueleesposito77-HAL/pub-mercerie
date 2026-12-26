@@ -661,7 +661,7 @@ async function initUpcomingEvents() {
       .map((ev) => {
         const when = ev.startsAt ? `Dal ${escapeHtml(ev.startsAt.replace('T', ' '))}` : `Fino al ${escapeHtml((ev.expiresAt || '').replace('T', ' '))}`;
         return `
-          <article class="menu-card" style="cursor: pointer;" data-event-img="${escapeHtml(ev.image)}" data-event-title="${escapeHtml(ev.title || 'Evento Mercerie')}">
+          <article class="menu-card" style="cursor: pointer;" data-event-img="${escapeHtml(ev.image)}" data-event-title="${escapeHtml(ev.title || 'Evento Mercerie')}" data-event-subtitle="${escapeHtml(ev.subtitle || '')}">
             <div class="menu-card-row">
               <div class="menu-card-thumb" style="width: 110px; height: 140px;">
                 <img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.title || 'Locandina evento')}" loading="lazy" decoding="async" />
@@ -683,17 +683,37 @@ async function initUpcomingEvents() {
     grid.addEventListener('click', (e) => {
       const card = e.target.closest('article[data-event-img]');
       if (!card) return;
-      const modal = document.getElementById('galleryLightbox');
-      const lbImg = document.getElementById('lbImage');
-      const lbCap = document.getElementById('lbCaption');
-      if (modal && lbImg) {
-        const prevBtn = document.getElementById('lbPrevBtn');
-        const nextBtn = document.getElementById('lbNextBtn');
-        if (prevBtn) prevBtn.style.display = 'none';
-        if (nextBtn) nextBtn.style.display = 'none';
-        lbImg.src = card.dataset.eventImg;
-        lbImg.alt = card.dataset.eventTitle || '';
-        if (lbCap) lbCap.textContent = card.dataset.eventTitle || '';
+      const modal = document.getElementById('eventSplashModal');
+      const spImg = document.getElementById('splashImg');
+      const titleEl = document.getElementById('splashTitle');
+      const subEl = document.getElementById('splashSubtitle');
+      if (modal && spImg) {
+        spImg.src = card.dataset.eventImg;
+        spImg.alt = card.dataset.eventTitle || '';
+        if (titleEl) {
+          if (card.dataset.eventTitle) {
+            titleEl.textContent = card.dataset.eventTitle;
+            titleEl.style.display = 'block';
+          } else {
+            titleEl.style.display = 'none';
+          }
+        }
+        if (subEl) {
+          if (card.dataset.eventSubtitle) {
+            subEl.textContent = card.dataset.eventSubtitle;
+            subEl.style.display = 'block';
+          } else {
+            subEl.style.display = 'none';
+          }
+        }
+        const closeFn = () => modal.classList.remove('open');
+        const closeBtn = document.getElementById('closeSplashBtn');
+        const okBtn = document.getElementById('splashOkBtn');
+        if (closeBtn) closeBtn.onclick = closeFn;
+        if (okBtn) okBtn.onclick = closeFn;
+        modal.onclick = (ev) => {
+          if (ev.target === modal) closeFn();
+        };
         modal.classList.add('open');
       }
     });
