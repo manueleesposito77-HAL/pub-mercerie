@@ -387,10 +387,9 @@ body.has-fixed-bg .section:not(.section-alt) {
 /* --- Hero Section --- */
 .hero {
   position: relative;
-  min-height: 92vh;
   display: flex;
   align-items: center;
-  padding: 7rem 0 4.5rem;
+  padding: 6.5rem 0 4rem;
   isolation: isolate;
 }
 
