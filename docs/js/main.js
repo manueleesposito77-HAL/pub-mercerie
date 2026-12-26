@@ -495,6 +495,10 @@ function initGalleryLightbox() {
     currentIndex = (idx + items.length) % items.length;
     const btn = items[currentIndex];
     const imgEl = btn.querySelector('img');
+    const prevBtn = document.getElementById('lbPrevBtn');
+    const nextBtn = document.getElementById('lbNextBtn');
+    if (prevBtn) prevBtn.style.display = '';
+    if (nextBtn) nextBtn.style.display = '';
     lbImg.src = btn.dataset.full || imgEl.src;
     lbImg.alt = imgEl.alt || '';
     lbCap.textContent = imgEl.alt || '';
@@ -680,6 +684,10 @@ async function initUpcomingEvents() {
       const lbImg = document.getElementById('lbImage');
       const lbCap = document.getElementById('lbCaption');
       if (modal && lbImg) {
+        const prevBtn = document.getElementById('lbPrevBtn');
+        const nextBtn = document.getElementById('lbNextBtn');
+        if (prevBtn) prevBtn.style.display = 'none';
+        if (nextBtn) nextBtn.style.display = 'none';
         lbImg.src = card.dataset.eventImg;
         lbImg.alt = card.dataset.eventTitle || '';
         if (lbCap) lbCap.textContent = card.dataset.eventTitle || '';
