@@ -957,7 +957,7 @@ async function loadAdminSplashes() {
             <div style="display:flex; align-items:center; gap:0.75rem; flex:1; min-width:220px;">
               <img src="${esc(sp.image)}" alt="" style="width:56px; height:72px; object-fit:cover; border-radius:4px; border:1px solid var(--border-subtle);" />
               <div>
-                <strong>${esc(sp.title || 'Locandina Evento')}</strong> <span class="badge ${badgeCls}">${statusLabel}</span> ${isSplash ? '<span class="badge">Splash</span>' : ''}
+                <strong>${esc(sp.title || 'Locandina Evento')}</strong> <span class="badge ${badgeCls}">${statusLabel}</span> ${isSplash ? '<span class="badge" style="background: rgba(160, 232, 248, 0.15); color: #a0e8f8; border: 1px solid rgba(160, 232, 248, 0.35);">Splash</span>' : '<span class="badge" style="opacity: 0.65;">Solo Evento</span>'}
                 <div style="font-size:0.8rem; color: var(--text-secondary);">${sp.startsAt ? `Inizio: ${esc(sp.startsAt)} · ` : ''}Scade: ${esc(sp.expiresAt || 'Mai')}</div>
                 ${sp.subtitle ? `<div style="font-size:0.8rem; color: var(--text-muted);">${esc(sp.subtitle)}</div>` : ''}
               </div>
