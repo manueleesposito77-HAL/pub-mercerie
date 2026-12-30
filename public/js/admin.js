@@ -661,12 +661,14 @@ function bindAdminForms() {
     const fb = document.getElementById('recoveryEmailFeedback');
     fb.innerHTML = '';
     const email = document.getElementById('recoveryEmailInput').value.trim();
+    const currentPassword = document.getElementById('recoveryEmailCurPass').value;
     try {
       const data = await apiFetch('/api/admin/recovery-email', {
         method: 'POST',
-        body: JSON.stringify({ email })
+        body: JSON.stringify({ email, currentPassword })
       });
       fb.innerHTML = `<div class="alert alert-success">Email di recupero aggiornata: ${esc(data.email)}</div>`;
+      document.getElementById('recoveryEmailCurPass').value = '';
     } catch (err) {
       fb.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
     }

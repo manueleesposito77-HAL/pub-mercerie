@@ -119,12 +119,12 @@
           Imposta una nuova password per accedere alla Dashboard Staff.
         </p>
         <div class="form-group">
-          <label for="resetNewPass">Nuova password (min. 6 caratteri) *</label>
-          <input type="password" id="resetNewPass" minlength="6" class="form-control" required />
+          <label for="resetNewPass">Nuova password (min. 12 caratteri) *</label>
+          <input type="password" id="resetNewPass" minlength="12" class="form-control" required />
         </div>
         <div class="form-group" style="margin-top: 0.75rem;">
           <label for="resetConfirmPass">Conferma nuova password *</label>
-          <input type="password" id="resetConfirmPass" minlength="6" class="form-control" required />
+          <input type="password" id="resetConfirmPass" minlength="12" class="form-control" required />
         </div>
         <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Salva Nuova Password</button>
         <div id="resetFeedback"></div>
@@ -528,12 +528,12 @@
               <input type="password" id="curPass" class="form-control" required />
             </div>
             <div class="form-group">
-              <label for="newPass">Nuova password (min. 6 caratteri) *</label>
-              <input type="password" id="newPass" minlength="6" class="form-control" required />
+              <label for="newPass">Nuova password (min. 12 caratteri) *</label>
+              <input type="password" id="newPass" minlength="12" class="form-control" required />
             </div>
             <div class="form-group">
               <label for="confirmPass">Conferma nuova password *</label>
-              <input type="password" id="confirmPass" minlength="6" class="form-control" required />
+              <input type="password" id="confirmPass" minlength="12" class="form-control" required />
             </div>
             <div style="display: flex; align-items: flex-end;">
               <button type="submit" class="btn btn-primary btn-sm">Aggiorna Password</button>
@@ -551,6 +551,10 @@
             <div class="form-group">
               <label for="recoveryEmailInput">Email di recupero *</label>
               <input type="email" id="recoveryEmailInput" class="form-control" placeholder="info@merceriesempione.it" required />
+            </div>
+            <div class="form-group">
+              <label for="recoveryEmailCurPass">Password attuale *</label>
+              <input type="password" id="recoveryEmailCurPass" class="form-control" required />
             </div>
             <div style="display: flex; align-items: flex-end;">
               <button type="submit" class="btn btn-outline btn-sm">Salva Email</button>

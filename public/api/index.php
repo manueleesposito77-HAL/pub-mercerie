@@ -274,7 +274,7 @@ function pm_require_admin(): void {
 }
 
 function pm_verify_admin_password(string $password): bool {
-    global $ADMIN_AUTH_FILE, $SETTINGS_FILE;
+    global $ADMIN_AUTH_FILE;
     if ($password === '') {
         return false;
     }
@@ -282,13 +282,11 @@ function pm_verify_admin_password(string $password): bool {
     if (!empty($auth['passwordHash']) && is_string($auth['passwordHash'])) {
         return password_verify($password, $auth['passwordHash']);
     }
-    // Retrocompatibilita' con eventuale adminPasswordHash SHA-256 ereditato da server.js
-    $settings = pm_read_json($SETTINGS_FILE, []);
-    if (!empty($settings['adminPasswordHash']) && is_string($settings['adminPasswordHash'])) {
-        return hash_equals($settings['adminPasswordHash'], hash('sha256', $password));
+    $envPass = pm_env('ADMIN_PASSWORD', '');
+    if ($envPass !== '') {
+        return hash_equals($envPass, $password);
     }
-    $defaultPass = pm_env('ADMIN_PASSWORD', 'Mercerie2026!');
-    return hash_equals($defaultPass, $password);
+    return false;
 }
 
 function pm_save_admin_password(string $newPassword): void {
@@ -324,12 +322,24 @@ function pm_get_base_url(): string {
     if ($configured !== '') {
         return $configured;
     }
+    $rawHost = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+    $allowedHosts = ['www.merceriesempione.it', 'merceriesempione.it', 'localhost', '127.0.0.1'];
+    if (!in_array($rawHost, $allowedHosts, true)) {
+        return 'https://www.merceriesempione.it';
+    }
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (isset($_SERVER['SERVER_PORT']) && (string)$_SERVER['SERVER_PORT'] === '443')
         || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
     $scheme = $isHttps ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? 'www.merceriesempione.it';
-    return $scheme . '://' . $host;
+    return $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'www.merceriesempione.it');
+}
+
+function pm_validate_image_data_url(string $image, int $maxBytes = 5242880): bool {
+    if (!preg_match('#^data:image/(png|jpeg|jpg);base64,([A-Za-z0-9+/=\r\n]+)$#', $image, $m)) {
+        return false;
+    }
+    $binary = base64_decode($m[2], true);
+    return $binary !== false && strlen($binary) > 0 && strlen($binary) <= $maxBytes;
 }
 
 // --- Protezioni Anti-Phishing, Anti-Spam, Anti-CSRF & Rate Limiting ---
@@ -1259,6 +1269,12 @@ if ($method === 'GET' && $route === '/availability') {
 
     global $SETTINGS_FILE;
     $settings = pm_read_json($SETTINGS_FILE, []);
+    $allowedZones = array_keys(isset($settings['zoneCapacities']) && is_array($settings['zoneCapacities']) && count($settings['zoneCapacities']) > 0
+        ? $settings['zoneCapacities']
+        : ['Sala Ingresso' => 20, 'Sala Interna' => 20]);
+    if ($zone !== 'Indifferente' && !in_array($zone, $allowedZones, true)) {
+        pm_json_response(['error' => 'Zona non valida.'], 400);
+    }
     if (isset($settings['bookingsEnabled']) && $settings['bookingsEnabled'] === false) {
         pm_json_response([
             'date' => $date,
@@ -1266,12 +1282,6 @@ if ($method === 'GET' && $route === '/availability') {
             'disabledMessage' => (string)($settings['bookingsDisabledMessage'] ?? 'Le prenotazioni online sono momentaneamente sospese. Chiamaci al +39 333 744 2526.'),
             'slots' => []
         ]);
-    }
-    $allowedZones = array_keys(isset($settings['zoneCapacities']) && is_array($settings['zoneCapacities']) && count($settings['zoneCapacities']) > 0
-        ? $settings['zoneCapacities']
-        : ['Sala Ingresso' => 20, 'Sala Interna' => 20]);
-    if ($zone !== 'Indifferente' && !in_array($zone, $allowedZones, true)) {
-        pm_json_response(['error' => 'Zona non valida.'], 400);
     }
 
     $numGuests = (int)$guestsRaw;
@@ -1585,6 +1595,13 @@ if ($method === 'GET' && $route === '/qrcode') {
     $targetUrl = trim((string)($_GET['url'] ?? ''));
     if ($targetUrl === '') {
         $targetUrl = pm_get_base_url() . '/menu.html';
+    } else {
+        $parsed = parse_url($targetUrl);
+        $scheme = strtolower((string)($parsed['scheme'] ?? ''));
+        $host = strtolower((string)($parsed['host'] ?? ''));
+        if ($scheme !== 'https' || !in_array($host, ['www.merceriesempione.it', 'merceriesempione.it'], true)) {
+            pm_json_response(['error' => 'URL QR non consentito.'], 400);
+        }
     }
     $qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=512x512&ecc=H&margin=10&color=121212&bgcolor=F4EFE6&data=' . rawurlencode($targetUrl);
     $png = pm_http_get_binary($qrApiUrl);
@@ -1623,8 +1640,8 @@ if ($method === 'POST' && $route === '/admin/change-password') {
     $currentPassword = (string)($body['currentPassword'] ?? '');
     $newPassword = (string)($body['newPassword'] ?? '');
 
-    if ($currentPassword === '' || strlen($newPassword) < 6) {
-        pm_json_response(['error' => 'La nuova password deve avere almeno 6 caratteri.'], 400);
+    if ($currentPassword === '' || strlen($newPassword) < 12) {
+        pm_json_response(['error' => 'La nuova password deve avere almeno 12 caratteri.'], 400);
     }
     if (!pm_verify_admin_password($currentPassword)) {
         pm_json_response(['error' => 'Password attuale non corretta.'], 401);
@@ -1647,6 +1664,10 @@ if ($route === '/admin/recovery-email' && ($method === 'GET' || $method === 'POS
         pm_json_response(['email' => pm_get_admin_recovery_email()]);
     }
     $body = pm_read_body();
+    $currentPassword = (string)($body['currentPassword'] ?? '');
+    if (!pm_verify_admin_password($currentPassword)) {
+        pm_json_response(['error' => 'Password attuale non corretta.'], 401);
+    }
     $email = trim((string)($body['email'] ?? ''));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) {
         pm_json_response(['error' => 'Inserisci un indirizzo email valido.'], 400);
@@ -1678,13 +1699,38 @@ if ($method === 'POST' && $route === '/admin/forgot-password') {
         . $resetUrl . "\r\n\r\n"
         . "Se non sei stato tu a richiederlo, ignora questa email.\r\n";
 
-    $headers = [
-        'From: Mercerie — Bistrot Sempione <info@merceriesempione.it>',
-        'Reply-To: info@merceriesempione.it',
+    $fromEmail = pm_clean_header_value(pm_env('MAIL_FROM_ADDRESS', 'info@merceriesempione.it'));
+    if (!filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
+        $fromEmail = 'info@merceriesempione.it';
+    }
+    $fromName = pm_env('MAIL_FROM_NAME', 'Mercerie — Bistrot Sempione');
+    $encodedFrom = pm_encode_mime_header($fromName) . " <{$fromEmail}>";
+    $encodedSubject = pm_encode_mime_header($subject);
+    $dateHeader = gmdate('D, d M Y H:i:s +0000');
+    $messageId = '<' . time() . '.' . bin2hex(random_bytes(6)) . '@merceriesempione.it>';
+    $rawSmtpMsg = implode("\r\n", [
+        "Date: {$dateHeader}",
+        "From: {$encodedFrom}",
+        "To: <{$recoveryEmail}>",
+        "Reply-To: {$encodedFrom}",
+        "Subject: {$encodedSubject}",
+        "Message-ID: {$messageId}",
         'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=UTF-8'
-    ];
-    @mail($recoveryEmail, $subject, $textBody, implode("\r\n", $headers));
+        'Content-Type: text/plain; charset=UTF-8',
+        '',
+        $textBody
+    ]);
+
+    if (!pm_smtp_send($recoveryEmail, $encodedSubject, $rawSmtpMsg, $fromEmail)) {
+        $headers = [
+            "From: {$encodedFrom}",
+            "Reply-To: {$encodedFrom}",
+            "Message-ID: {$messageId}",
+            'MIME-Version: 1.0',
+            'Content-Type: text/plain; charset=UTF-8'
+        ];
+        @mail($recoveryEmail, $encodedSubject, $textBody, implode("\r\n", $headers), "-f{$fromEmail}");
+    }
 
     pm_json_response([
         'sent' => true,
@@ -1705,8 +1751,8 @@ if ($method === 'POST' && $route === '/admin/reset-password') {
     if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
         pm_json_response(['error' => 'Link di reset non valido o scaduto.'], 400);
     }
-    if (strlen($newPassword) < 6) {
-        pm_json_response(['error' => 'La nuova password deve avere almeno 6 caratteri.'], 400);
+    if (strlen($newPassword) < 12) {
+        pm_json_response(['error' => 'La nuova password deve avere almeno 12 caratteri.'], 400);
     }
 
     $auth = pm_read_json($ADMIN_AUTH_FILE, []);
@@ -1985,6 +2031,9 @@ if ($route === '/admin/splash') {
         if ($image === '' || $expiresAt === '') {
             pm_json_response(['error' => 'Immagine locandina e data di scadenza sono obbligatorie.'], 400);
         }
+        if (!pm_validate_image_data_url($image)) {
+            pm_json_response(['error' => 'Formato immagine locandina non valido (ammessi solo PNG o JPEG, max 5 MB).'], 400);
+        }
         $list = pm_read_json($SPLASH_FILE, []);
         $newItem = [
             'id' => 'SP-' . strtoupper(bin2hex(random_bytes(3))),
@@ -2018,7 +2067,13 @@ if (preg_match('#^/admin/splash/([^/]+)$#', $route, $m)) {
                 if (array_key_exists('subtitle', $body)) $list[$idx]['subtitle'] = trim((string)$body['subtitle']);
                 if (array_key_exists('startsAt', $body)) $list[$idx]['startsAt'] = trim((string)$body['startsAt']);
                 if (!empty($body['expiresAt'])) $list[$idx]['expiresAt'] = trim((string)$body['expiresAt']);
-                if (!empty($body['image'])) $list[$idx]['image'] = (string)$body['image'];
+                if (!empty($body['image'])) {
+                    $nextImage = (string)$body['image'];
+                    if (!pm_validate_image_data_url($nextImage)) {
+                        pm_json_response(['error' => 'Formato immagine locandina non valido (ammessi solo PNG o JPEG, max 5 MB).'], 400);
+                    }
+                    $list[$idx]['image'] = $nextImage;
+                }
             }
         }
         pm_write_json($SPLASH_FILE, $list);
