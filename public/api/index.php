@@ -1013,7 +1013,8 @@ function pm_compute_date_availability(string $date, int $guests = 2, string $req
     }
 
     $ts = strtotime($date . ' 12:00:00');
-    $dayOfWeek = $ts !== false ? (int)date('w', $ts) : 0; // 5=Ven, 6=Sab
+    $dayOfWeek = $ts !== false ? (int)date('w', $ts) : 0; // 2=Mar, 5=Ven, 6=Sab
+    $isTuesdayClosed = ($dayOfWeek === 2);
     $isWeekendLate = ($dayOfWeek === 5 || $dayOfWeek === 6);
 
     $blockedDateEntry = null;
@@ -1090,6 +1091,16 @@ function pm_compute_date_availability(string $date, int $guests = 2, string $req
                 'available' => false,
                 'remaining' => 0,
                 'reason' => 'Chiusura 24:00'
+            ];
+            continue;
+        }
+
+        if ($isTuesdayClosed) {
+            $result[] = [
+                'time' => $timeStr,
+                'available' => false,
+                'remaining' => 0,
+                'reason' => 'Chiuso (martedì)'
             ];
             continue;
         }

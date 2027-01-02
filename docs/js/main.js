@@ -739,6 +739,7 @@ async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indi
   const totalCapacity = Object.values(zoneCapacities).reduce((a, b) => a + b, 0);
 
   const dayOfWeek = new Date(`${date}T12:00:00`).getDay();
+  const isTuesdayClosed = dayOfWeek === 2;
   const isWeekendLate = dayOfWeek === 5 || dayOfWeek === 6;
   const blockedDate = (settings.blockedDates || []).find((b) => b.date === date);
   const activeBookings = bookings.filter((b) => b.date === date && b.status === 'confirmed');
@@ -776,6 +777,7 @@ async function computeStaticAvailability(date, guests = 2, requestedZone = 'Indi
     date,
     slots: visibleSlots.map((time) => {
       const idx = slots.indexOf(time);
+      if (isTuesdayClosed) return { time, available: false, remaining: 0, reason: 'Chiuso (martedì)' };
       if (!isWeekendLate && (time === '23:30' || time === '00:00' || time === '00:30' || time === '01:00' || time === '01:30')) {
         return { time, available: false, remaining: 0, reason: 'Chiusura 24:00' };
       }
